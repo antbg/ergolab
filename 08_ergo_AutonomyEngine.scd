@@ -1045,8 +1045,9 @@ if(~ergoLattice.isNil or: { ~ergoState.isNil }) {
 			var s         = (~ergoUiScale ? 1.25).clip(0.85, 2.0);
 			var w         = uv.bounds.width, h = uv.bounds.height;
 			var cx        = w * 0.5, cy = h * 0.5;
+			var userZoom  = (if(~ergoState.notNil) { ~ergoState[\radarUserZoom] ? 1.0 } { 1.0 }).clip(0.54, 1.85);
 			var densitySc = (8.0 / nNodes.max(3).asFloat).pow(0.56).clip(0.60, 1.24);
-			var cellR     = ((w * 0.108).min(h * 0.168)) * densitySc;
+			var cellR     = ((w * 0.108).min(h * 0.168)) * densitySc * userZoom;
 			var edgesMat  = lat.edges;
 			var nEdg      = if(edgesMat.notNil) { edgesMat.size.min(nNodes) } { 0 };
 			var now       = Main.elapsedTime;

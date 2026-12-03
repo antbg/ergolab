@@ -1,4 +1,3 @@
-(
 // =========================================================================
 // 00_ergo_Main.scd
 // ERGOSPHERIC WAVEFIELD LAB — VARIABLE-N MASTER LOADER & HOT-RELOAD HARNESS
@@ -15,10 +14,13 @@
 //   06a_ergo_RadarRenderer.scd     (Qt6 7-Layer Auto-Zooming Radar Engine)
 //   06b_ergo_StudioWindow.scd      (125% Qt6 Studio Console & Deque Strip)
 //   07_ergo_VulkanScint.scd        (Native #version 450 GLSL-UBO Vulkan GPU)
+//   08_ergo_AutonomyEngine.scd     (Closed-Ecology Autopoietic Agency Engine)
 //
 // LIVE-RELOAD & REPL COMMANDS (SAFE TO CALL ANYTIME WHILE PLAYING):
 //   ~ergoOpenGUI.value;            // Reopen or rebuild Qt6 Studio Window
 //   ~ergoReloadRadar.value;        // Hot-swap 06a Radar drawFunc in < 5 ms
+//   ~ergoReloadAutonomy.value;     // Hot-swap 08 Autonomy Engine live
+//   ~ergoToggleAutonomy.value;     // Toggle Auto: OFF <-> LIVE (or Key [A])
 //   ~ergoReloadSemaphores.value;   // Hot-reload 04a/04b 128-semaphore table
 //   ~ergoReloadMIDI.value;         // Re-scan & rebind DDJ-FLX4 MIDI + LEDs
 //   ~ergoBootVulkan.value;         // Boot / attach GLSL-UBO Vulkan viewport
@@ -27,12 +29,14 @@
 //   ~ergoCleanup.value;            // Full graceful shutdown of all modules
 //
 // OPTIONAL PRE-BOOT FLAGS (SET BEFORE EVALUATING THIS FILE IF DESIRED):
-//   ~ergoAutoBootVulkan = true;    // Auto-launch 07_ergo_VulkanScint on boot
-//   ~ergoScintWidth     = 1920;    // Vulkan viewport width  (default 1920)
-//   ~ergoScintHeight    = 1080;    // Vulkan viewport height (default 1080)
-//   ~ergoUiScale        = 1.25;    // Qt6 Studio UI scale (1.0, 1.25, 1.5)
+//   ~ergoAutoStartAutonomy = true; // Boot directly with Auto: LIVE enabled
+//   ~ergoAutoBootVulkan    = true; // Auto-launch 07_ergo_VulkanScint on boot
+//   ~ergoScintWidth        = 1920; // Vulkan viewport width  (default 1920)
+//   ~ergoScintHeight       = 1080; // Vulkan viewport height (default 1080)
+//   ~ergoUiScale           = 1.25; // Qt6 Studio UI scale (1.0, 1.25, 1.5)
 // =========================================================================
 
+(
 var resolveRootDir;
 
 // Resolve module directory synchronously before async `waitForBoot` runs
@@ -106,19 +110,33 @@ s.waitForBoot({
 
 	// ---------------------------------------------------------------------
 	// 1. MASTER SHUTDOWN & HOT-RELOAD COMMAND HARNESS
-	//    (Defined prior to module boot so UI buttons always find hooks)
+	//    (Defined prior to module boot so UI buttons & 08 wrappers find hooks)
 	// ---------------------------------------------------------------------
 	~ergoOpenGUI = {
 		{
+			if(~ergoDetachAutonomy.notNil) { ~ergoDetachAutonomy.value };
+			~ergoBaseStepPhysics   = nil;
+			~ergoBaseRadarDrawFunc = nil;
+			~ergoBaseOpenGUI       = nil;
 			~ergoLoadModule.value("06a_ergo_RadarRenderer.scd", true);
 			~ergoLoadModule.value("06b_ergo_StudioWindow.scd", true);
+			~ergoLoadModule.value("08_ergo_AutonomyEngine.scd", false);
 		}.defer;
 	};
 
 	~ergoReloadRadar = {
 		{
+			var hadAutonomy = ~ergoDetachAutonomy.notNil;
+			if(hadAutonomy) { ~ergoDetachAutonomy.value; ~ergoBaseRadarDrawFunc = nil };
 			~ergoLoadModule.value("06a_ergo_RadarRenderer.scd", true);
+			if(hadAutonomy) { ~ergoLoadModule.value("08_ergo_AutonomyEngine.scd", false) };
 			if(~ergoBindRadarDrawFunc.notNil) { ~ergoBindRadarDrawFunc.value };
+		}.defer;
+	};
+
+	~ergoReloadAutonomy = {
+		{
+			~ergoLoadModule.value("08_ergo_AutonomyEngine.scd", true);
 		}.defer;
 	};
 
@@ -169,6 +187,13 @@ s.waitForBoot({
 	};
 
 	~ergoCleanup = {
+		try {
+			if(~ergoDetachAutonomy.notNil) { ~ergoDetachAutonomy.value };
+			~ergoDetachAutonomy    = nil;
+			~ergoBaseStepPhysics   = nil;
+			~ergoBaseRadarDrawFunc = nil;
+			~ergoBaseOpenGUI       = nil;
+		} {};
 		try { if(~ergoStopPhysics.notNil) { ~ergoStopPhysics.value } } {};
 		try {
 			if(~ergoTopoMorphRoutine.notNil) {
@@ -184,7 +209,7 @@ s.waitForBoot({
 	};
 
 	// ---------------------------------------------------------------------
-	// 2. SEQUENTIAL MODULE BOOT SEQUENCE (02 -> 01 -> 04 -> 03 -> 05 -> 06)
+	// 2. SEQUENTIAL MODULE BOOT SEQUENCE (02 -> 01 -> 04 -> 03 -> 05 -> 06 -> 08)
 	// ---------------------------------------------------------------------
 	// A. Variable-N Deque State (N = 2..16), 4 Topologies & Graph Algebra
 	~ergoLoadModule.value("02_ergo_StateAndTopologies.scd", true);
@@ -206,7 +231,14 @@ s.waitForBoot({
 	~ergoLoadModule.value("06a_ergo_RadarRenderer.scd", true);
 	~ergoLoadModule.value("06b_ergo_StudioWindow.scd", true);
 
-	// G. Optional Auto-Boot for GLSL-UBO Vulkan ScinServer
+	// G. Closed-Ecology Autopoietic Agency Engine (Adds [Auto: OFF/LIVE] & Key [A])
+	if(~ergoLoadModule.value("08_ergo_AutonomyEngine.scd", false)) {
+		if((~ergoAutoStartAutonomy ? false) and: { ~ergoSetAutonomy.notNil }) {
+			~ergoSetAutonomy.value(true);
+		};
+	};
+
+	// H. Optional Auto-Boot for GLSL-UBO Vulkan ScinServer
 	if(~ergoAutoBootVulkan ? false) {
 		~ergoBootVulkan.value;
 	};
@@ -214,6 +246,6 @@ s.waitForBoot({
 	("[ERGO-BOOT] Variable-N Laboratory Live (N = " ++
 		(if(~ergoLattice.notNil) { ~ergoLattice.nodes.size } { 8 }) ++
 		", Range " ++ (~ergoMinNodes ? 2) ++ ".." ++ (~ergoMaxNodes ? 16) ++
-		"). Click 'Boot Vk' or run ~ergoBootVulkan.value for Vulkan GLSL.").postln;
+		"). Press [A] for Autonomy; click 'Boot Vk' for Vulkan GLSL.").postln;
 });
 )

@@ -2,16 +2,14 @@
 // 06b_ergo_StudioWindow.scd
 // ERGOSPHERIC WAVEFIELD LAB — VARIABLE-N QT6 STUDIO SHELL & 128-PAD CONSOLE
 //
-// Variable-N Deque & Dual-Deck Features (N = 2..16):
-//   - Physical FLX4-mirrored Deck & Deque Transport Strip:
-//       Left   (Deck 1): D1 Mode + [-Front (CUE)] [+Front (PLAY)]
-//       Center (Deque) : [DEQUE N=8 (Reset)] + [< Bank >] + [BANK I / +SHIFT]
-//       Right  (Deck 2): [-Back (CUE)] [+Back (PLAY)] + D2 Mode
-//   - Bounds-safe Variable-N Radar picking & direct per-node spin dragging
-//   - 16-Channel Vector Fader Deck with automatic dimming for inactive spin
-//     slots when N < 8 and bank window scrolling when N > 8
-//   - Keyboard: [ / ] Focus, , / . Front -/+, - / = Back -/+, 0 Reset N=8,
-//     T Topology, G GPU Regime, 1..4 Deck Modes, Shift Momentary Bank II
+// Variable-N Deque, Deck-Style Radar Zoom & Autonomy Persistence:
+//   - Persistent Top-Bar [Auto: OFF / LIVE] button + [A] shortcut that
+//     survive live UI 100% / 125% / 150% scale rebuilds cleanly.
+//   - Right-Hand DJ Deck Tempo-Style Radar [ZOOM] Fader (0.55x .. 1.82x
+//     logarithmic optical zoom with glowing 1.00x center-detent LED,
+//     graduated scale ticks, magnetic detent & double-click reset).
+//   - Hover Mouse-Wheel Zoom anywhere over the Radar (hold Shift + Wheel
+//     for fine vernier zoom).
 // =========================================================================
 
 (
@@ -25,6 +23,10 @@ var hexCol = ~ergoHexColor ? { |hexStr, alpha = 1.0|
 var buildStudioGUI;
 
 ~ergoUiScale = ~ergoUiScale ? 1.25;
+if(~ergoState.notNil) {
+	~ergoState[\radarZoomNorm] = (~ergoState[\radarZoomNorm] ? 0.5).clip(0.0, 1.0);
+	~ergoState[\radarUserZoom] = (~ergoState[\radarUserZoom] ? 1.0).clip(0.54, 1.85);
+};
 
 ~ergoCloseStudioGUI = { |silent = false|
 	~ergoSuppressCloseNotice = silent;
@@ -47,17 +49,47 @@ buildStudioGUI = {
 	var fontMonoMed    = Font("JetBrains Mono", (10.3 * s).round(0.5), true);
 	var fontSansSm     = Font("Inter", (10.3 * s).round(0.5));
 	var radarDragIdx   = nil, radarStartY = 0.0, radarStartSpin = 0.5;
+	var zoomDragging   = false;
 	var activeFader    = nil;
 	var padLitCache    = Array.fill(16, { nil });
 	var padSpecCache   = Array.fill(16, { -1 });
 	var lastDequeSignature = -1;
 	var guiTick        = 0;
-	var win, topBar, lblTelem, topoMenu, scaleMenu, regimeBtns, btnVk, btnStopAll;
-	var radarView, logStrip, deckBar, d1Menu, d2Menu, btnPopF, btnPushF, btnPopB, btnPushB;
-	var btnDequeN, btnWinPrev, btnWinNext, btnBank, padGrid, padButtons, faderView;
-	var shiftKnobWindow, syncDequeControls, syncPadButtons;
+	var win, topBar, lblTelem, topoMenu, btnAuto, scaleMenu, regimeBtns, btnVk, btnStopAll;
+	var radarRow, radarView, zoomView, logStrip, deckBar, d1Menu, d2Menu;
+	var btnPopF, btnPushF, btnPopB, btnPushB, btnDequeN, btnWinPrev, btnWinNext, btnBank;
+	var padGrid, padButtons, faderView;
+	var fmtZoom, setRadarZoomNorm, wheelZoomAction, shiftKnobWindow, syncDequeControls, syncPadButtons;
 
 	~ergoCloseStudioGUI.value(true);
+	~ergoAutoKeyWrapped = false;
+
+	fmtZoom = { |z|
+		var cents = (z * 100).round.asInteger;
+		var whole = (cents / 100).floor.asInteger;
+		var frac  = (cents % 100).asString.padLeft(2, "0");
+		whole.asString ++ "." ++ frac ++ "x";
+	};
+
+	setRadarZoomNorm = { |normVal, snapDetent = false|
+		var nClp = normVal.clip(0.0, 1.0);
+		if(snapDetent and: { (nClp - 0.5).abs < 0.026 }) { nClp = 0.5 };
+		if(~ergoState.notNil) {
+			~ergoState[\radarZoomNorm] = nClp;
+			~ergoState[\radarUserZoom] = 1.82.pow((nClp - 0.5) * 2.0);
+		};
+		if(zoomView.notNil)  { zoomView.refresh };
+		if(radarView.notNil) { radarView.refresh };
+	};
+
+	wheelZoomAction = { |uv, x, y, mod, xDelta, yDelta|
+		if(yDelta != 0) {
+			var dir  = if(yDelta > 0) { 1.0 } { -1.0 };
+			var step = if(mod.notNil and: { mod.isShift }) { 0.015 } { 0.045 };
+			var curN = if(~ergoState.notNil) { ~ergoState[\radarZoomNorm] ? 0.5 } { 0.5 };
+			setRadarZoomNorm.value(curN + (dir * step), false);
+		};
+	};
 
 	win = Window("Ergospheric Wavefield Laboratory — Variable-N 128-Semaphore Qt6 Studio", Rect(winX, winY, winW, winH))
 		.background_(hexCol.value("#0a0c10"));
@@ -92,7 +124,7 @@ buildStudioGUI = {
 	};
 
 	// ---------------------------------------------------------------------
-	// 1. TOP TELEMETRY, TOPOLOGY & GPU REGIME HEADER BAR
+	// 1. TOP TELEMETRY, TOPOLOGY, AUTONOMY & GPU REGIME HEADER BAR
 	// ---------------------------------------------------------------------
 	topBar = View(win).background_(hexCol.value("#10141d")).fixedHeight_((40 * s).round.asInteger);
 
@@ -108,6 +140,24 @@ buildStudioGUI = {
 		.stringColor_(hexCol.value("#38bdf8"))
 		.value_(~ergoState[\activeTopology] ? 0)
 		.action_({ |m| if(~ergoSetTopology.notNil) { ~ergoSetTopology.value(m.value) } });
+
+	// Native Auto button (persists across UI 100%/125%/150% rebuilds & syncs with 08)
+	btnAuto = Button(topBar)
+		.states_([
+			["Auto: OFF",  hexCol.value("#cbd5e1"), hexCol.value("#1e293b")],
+			["Auto: LIVE", hexCol.value("#090c12"), hexCol.value("#fbbf24")]
+		])
+		.font_(fontMonoSm)
+		.toolTip_("Toggle Closed-Ecology Autopoietic Agency [Key A] (INFLOW sets Carrying Capacity N*)")
+		.value_(if(~ergoState[\autonomyOn] ? false) { 1 } { 0 })
+		.action_({ |b|
+			if(~ergoSetAutonomy.notNil) {
+				~ergoSetAutonomy.value(b.value == 1);
+			} {
+				~ergoState[\autonomyOn] = (b.value == 1);
+			};
+		});
+	~ergoAutoBtn = btnAuto;
 
 	regimeBtns = ["1:Lattice", "2:Cymatic", "3A:Static", "3B:Retard"].collect { |lbl, rIdx|
 		Button(topBar)
@@ -163,14 +213,17 @@ buildStudioGUI = {
 	topBar.layout = HLayout(
 		[lblTelem, stretch: 1],
 		topoMenu,
+		btnAuto,
 		regimeBtns[0], regimeBtns[1], regimeBtns[2], regimeBtns[3],
 		scaleMenu, btnVk, btnStopAll
 	).margins_([(8 * s).round, (5 * s).round, (8 * s).round, (5 * s).round]).spacing_((5 * s).round);
 
 	// ---------------------------------------------------------------------
-	// 2. HOT-SWAP VARIABLE-N 7-LAYER QT6 RADAR VIEWPORT
+	// 2. RADAR VIEWPORT + RIGHT-HAND DJ TEMPO-STYLE ZOOM SLIDER
 	// ---------------------------------------------------------------------
-	radarView = UserView(win).background_(hexCol.value("#090c12"));
+	radarRow  = View(win).background_(hexCol.value("#090c12"));
+	radarView = UserView(radarRow).background_(hexCol.value("#090c12"));
+
 	~ergoBindRadarDrawFunc = {
 		if(radarView.notNil and: { ~ergoRadarDrawFunc.notNil }) {
 			radarView.drawFunc = ~ergoRadarDrawFunc;
@@ -180,10 +233,12 @@ buildStudioGUI = {
 	~ergoBindRadarDrawFunc.value;
 
 	radarView.mouseDownAction = { |uv, x, y, mod, buttNum, clickCount|
-		var w = uv.bounds.width, h = uv.bounds.height;
-		var nodes = ~ergoLattice.nodes;
-		var nNodes = nodes.size;
-		var bestIdx = -1, bestDist = 1e9;
+		var w        = uv.bounds.width, h = uv.bounds.height;
+		var nodes    = ~ergoLattice.nodes;
+		var nNodes   = nodes.size;
+		var userZoom = (~ergoState[\radarUserZoom] ? 1.0).clip(0.54, 1.85);
+		var hitRad   = 90.0 * s * userZoom.clip(0.72, 1.45);
+		var bestIdx  = -1, bestDist = 1e9;
 
 		nNodes.do { |i|
 			var nd = nodes[i];
@@ -191,7 +246,7 @@ buildStudioGUI = {
 			var d  = hypot(x - pt.x, y - pt.y);
 			if(d < bestDist) { bestDist = d; bestIdx = i };
 		};
-		if((bestIdx >= 0) and: { bestDist < (90 * s) }) {
+		if((bestIdx >= 0) and: { bestDist < hitRad }) {
 			~ergoSetFocusNode.value(bestIdx);
 			if(clickCount >= 2) {
 				var fn = nodes[bestIdx];
@@ -216,7 +271,141 @@ buildStudioGUI = {
 		};
 	};
 
-	radarView.mouseUpAction = { radarDragIdx = nil };
+	radarView.mouseUpAction    = { radarDragIdx = nil };
+	radarView.mouseWheelAction = wheelZoomAction;
+
+	// DJ Deck Tempo-Style Vertical Optical Zoom Slider (Right Edge of Radar)
+	zoomView = UserView(radarRow)
+		.background_(hexCol.value("#0c1018"))
+		.fixedWidth_((54 * s).round.asInteger)
+		.toolTip_("Radar Optical Zoom (0.55x .. 1.82x)\n• Scroll Wheel anywhere on Radar (Shift+Wheel = Fine)\n• Drag Slider or Double-Click to Reset to 1.00x Detent");
+
+	zoomView.drawFunc = { |uv|
+		var w       = uv.bounds.width, h = uv.bounds.height;
+		var cx      = w * 0.5;
+		var topPad  = 34.0 * s;
+		var botPad  = 32.0 * s;
+		var trackH  = (h - topPad - botPad).max(40.0 * s);
+		var zeroY   = topPad + (trackH * 0.5);
+		var norm    = (~ergoState[\radarZoomNorm] ? 0.5).clip(0.0, 1.0);
+		var zVal    = (~ergoState[\radarUserZoom] ? 1.0).clip(0.54, 1.85);
+		var yPos    = topPad + ((1.0 - norm) * trackH);
+		var atZero  = (norm - 0.5).abs < 0.008;
+		var barCol  = if(norm >= 0.5) { "#2dd4bf" } { "#38bdf8" };
+		var capW    = 32.0 * s, capH = 11.0 * s;
+
+		// Left border hairline & recessed deck plate
+		Pen.strokeColor = hexCol.value("#1e293b", 0.95);
+		Pen.width = 1.0;
+		Pen.moveTo(Point(0.5, 0)); Pen.lineTo(Point(0.5, h));
+		Pen.stroke;
+
+		Pen.fillColor = hexCol.value("#101521");
+		Pen.addRoundedRect(Rect(5 * s, 5 * s, w - (10 * s), h - (10 * s)), 5 * s, 5 * s);
+		Pen.fill;
+		Pen.strokeColor = hexCol.value("#1e293b", 0.85);
+		Pen.width = 1.0 * s;
+		Pen.addRoundedRect(Rect(5 * s, 5 * s, w - (10 * s), h - (10 * s)), 5 * s, 5 * s);
+		Pen.stroke;
+
+		// Header & +/- Polarity Marks
+		Pen.stringCenteredIn("ZOOM", Rect(0, 7 * s, w, 13 * s), fontMonoXs, hexCol.value("#5eead4"));
+		Pen.stringCenteredIn("+",    Rect(0, 19 * s, w, 12 * s), fontMonoXs, hexCol.value("#64748b"));
+		Pen.stringCenteredIn("-",    Rect(0, topPad + trackH + (2 * s), w, 12 * s), fontMonoXs, hexCol.value("#64748b"));
+
+		// 11 Precision DJ Pitch-Scale Graduation Ticks + Center-Detent Lock LED
+		11.do { |k|
+			var ty      = topPad + ((k / 10.0) * trackH);
+			var isZero  = (k == 5);
+			var isEnd   = (k == 0) or: { k == 10 };
+			var tickIn  = 7.0 * s;
+			var tickOut = if(isZero) { 18.5 * s } { if(isEnd) { 14.5 * s } { 11.5 * s } };
+
+			Pen.strokeColor = if(isZero) {
+				hexCol.value("#5eead4", 0.90);
+			} {
+				if(isEnd) { hexCol.value("#94a3b8", 0.65) } { hexCol.value("#334155", 0.85) };
+			};
+			Pen.width = (if(isZero) { 1.6 } { 1.0 }) * s;
+			Pen.moveTo(Point(cx - tickOut, ty)); Pen.lineTo(Point(cx - tickIn, ty));
+			Pen.moveTo(Point(cx + tickIn,  ty)); Pen.lineTo(Point(cx + tickOut, ty));
+			Pen.stroke;
+		};
+
+		// Center Detent Zero-Lock Micro-LED (lights emerald when locked at 1.00x)
+		Pen.fillColor = if(atZero) { hexCol.value("#34d399", 0.98) } { hexCol.value("#1e293b", 0.85) };
+		Pen.addOval(Rect(w - (11.5 * s), zeroY - (2.2 * s), 4.4 * s, 4.4 * s));
+		Pen.fill;
+
+		// Central Recessed Fader Slot
+		Pen.fillColor = hexCol.value("#05070c");
+		Pen.addRoundedRect(Rect(cx - (4 * s), topPad - (2 * s), 8 * s, trackH + (4 * s)), 2.5 * s, 2.5 * s);
+		Pen.fill;
+		Pen.strokeColor = hexCol.value("#1e293b", 0.90);
+		Pen.width = 1.0 * s;
+		Pen.addRoundedRect(Rect(cx - (4 * s), topPad - (2 * s), 8 * s, trackH + (4 * s)), 2.5 * s, 2.5 * s);
+		Pen.stroke;
+
+		// Detent-Anchored Luminous Fill Bar
+		if(atZero.not) {
+			var fTop = yPos.min(zeroY);
+			var fH   = (yPos - zeroY).abs.max(2.0 * s);
+			Pen.fillColor = hexCol.value(barCol, 0.85);
+			Pen.addRoundedRect(Rect(cx - (2.5 * s), fTop, 5 * s, fH), 1.5 * s, 1.5 * s);
+			Pen.fill;
+		};
+
+		// Brushed DJ Pitch Fader Cap + White Center Sighting Hairline
+		Pen.fillColor = hexCol.value("#1e293b");
+		Pen.addRoundedRect(Rect(cx - (capW * 0.5), yPos - (capH * 0.5), capW, capH), 2.5 * s, 2.5 * s);
+		Pen.fill;
+		Pen.strokeColor = if(atZero) { hexCol.value("#5eead4", 0.95) } { hexCol.value("#94a3b8", 0.90) };
+		Pen.width = 1.2 * s;
+		Pen.addRoundedRect(Rect(cx - (capW * 0.5), yPos - (capH * 0.5), capW, capH), 2.5 * s, 2.5 * s);
+		Pen.stroke;
+
+		Pen.strokeColor = hexCol.value("#f8fafc");
+		Pen.width = 1.6 * s;
+		Pen.moveTo(Point(cx - (capW * 0.38), yPos));
+		Pen.lineTo(Point(cx + (capW * 0.38), yPos));
+		Pen.stroke;
+
+		// Live Magnification Readout
+		Pen.stringCenteredIn(
+			fmtZoom.value(zVal),
+			Rect(2 * s, h - (20 * s), w - (4 * s), 14 * s),
+			fontMonoXs,
+			if(atZero) { hexCol.value("#5eead4") } { hexCol.value("#fde047") }
+		);
+	};
+
+	zoomView.mouseDownAction = { |uv, x, y, mod, buttNum, clickCount|
+		if(clickCount >= 2) {
+			zoomDragging = false;
+			setRadarZoomNorm.value(0.5, false);
+		} {
+			var topPad = 34.0 * s, trackH = (uv.bounds.height - (66.0 * s)).max(40.0 * s);
+			var norm   = 1.0 - ((y - topPad) / trackH);
+			zoomDragging = true;
+			setRadarZoomNorm.value(norm, (mod.notNil and: { mod.isShift }).not);
+		};
+	};
+
+	zoomView.mouseMoveAction = { |uv, x, y, mod|
+		if(zoomDragging) {
+			var topPad = 34.0 * s, trackH = (uv.bounds.height - (66.0 * s)).max(40.0 * s);
+			var norm   = 1.0 - ((y - topPad) / trackH);
+			setRadarZoomNorm.value(norm, (mod.notNil and: { mod.isShift }).not);
+		};
+	};
+
+	zoomView.mouseUpAction    = { zoomDragging = false };
+	zoomView.mouseWheelAction = wheelZoomAction;
+
+	radarRow.layout = HLayout(
+		[radarView, stretch: 1],
+		zoomView
+	).margins_(0).spacing_(0);
 
 	// ---------------------------------------------------------------------
 	// 3. TELEMETRY EVENT LOG STRIP
@@ -406,6 +595,10 @@ buildStudioGUI = {
 		if(btnBank.notNil) { btnBank.value = ~ergoState.padBank ? 0 };
 		if(d1Menu.notNil)  { d1Menu.value  = m1 };
 		if(d2Menu.notNil)  { d2Menu.value  = m2 };
+		if(~ergoAutoBtn.notNil) {
+			var aVal = if(~ergoState[\autonomyOn] ? false) { 1 } { 0 };
+			if(~ergoAutoBtn.value != aVal) { ~ergoAutoBtn.value = aVal };
+		};
 
 		16.do { |slotIdx|
 			var semIdx = (if(slotIdx < 8) { m1 * 32 } { m2 * 32 }) + sh + slotIdx;
@@ -563,13 +756,14 @@ buildStudioGUI = {
 	};
 
 	// ---------------------------------------------------------------------
-	// 7. KEYBOARD SHORTCUTS (FOCUS, DEQUE PUSH/POP/RESET, TOPO, REGIME, MODES)
+	// 7. KEYBOARD SHORTCUTS (AUTONOMY [A], FOCUS, DEQUE, TOPO, REGIME, MODES)
 	// ---------------------------------------------------------------------
 	win.view.keyDownAction = { |v, char, mod, unicode, keycode|
 		if(mod.isShift) {
 			~ergoShiftMask = ~ergoShiftMask.bitOr(4);
 			if(~ergoUpdateShiftBank.notNil) { ~ergoUpdateShiftBank.value };
 		};
+		if((char == $a) or: { char == $A })     { if(~ergoToggleAutonomy.notNil) { ~ergoToggleAutonomy.value } };
 		if((char == $[) or: { keycode == 123 }) { ~ergoSetFocusNode.value(~ergoLattice.focusNode - 1) };
 		if((char == $]) or: { keycode == 124 }) { ~ergoSetFocusNode.value(~ergoLattice.focusNode + 1) };
 		if((char == $,) or: { char == $< })     { if(~ergoPopDeque.notNil)  { ~ergoPopDeque.value(\front) } };
@@ -595,7 +789,7 @@ buildStudioGUI = {
 
 	win.layout = VLayout(
 		topBar,
-		[radarView, stretch: 1],
+		[radarRow, stretch: 1],
 		logStrip,
 		deckBar,
 		padGrid,
