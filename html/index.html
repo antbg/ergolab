@@ -1013,6 +1013,7 @@
         if (key === 'focusSelect') setFocusNode(val);
         else if (syncFaderUI) syncFaderUI();
       }
+      if (syncAudioImmediate) syncAudioImmediate();
     }
 
     // Lockstep 60 Hz C1 Layout & Graph Morph State
@@ -1216,9 +1217,10 @@
 
     const WORKLET_PROCESSOR_SOURCE = `
       class ErgosphericWavefieldProcessor extends AudioWorkletProcessor {
-        constructor() {
+        constructor(options) {
           super();
           const sr = sampleRate || 48000;
+          const po = (options && options.processorOptions) ? options.processorOptions : null;
           this.sr = sr;
           this.invSr = 1.0 / sr;
           this.twoPi = Math.PI * 2.0;
@@ -1229,12 +1231,12 @@
           this.pk3 = 0; this.pk4 = 0; this.pk5 = 0; this.pk6 = 0;
 
           // Sub-Harmonic Floor (Tight E1 = 41.2 Hz + E2/B1/B2 Upper-Bass Chest + Tectonic Quake)
-          this.fundMidi = 28.0;
+          this.fundMidi = (po && typeof po.fundMidi === 'number') ? po.fundMidi : 28.0;
           this.subPhaseE1 = 0.0;
           this.subPhaseE2 = 0.0;
           this.subPhaseB2 = 0.0;
           this.b1PhaseL = 0.0; this.b1PrevL = 0.0;
-          this.b1PhaseR = 0.25; this.b1PrevR = 0.0;
+          this.b1PhaseR = 0.0; this.b1PrevR = 0.0;
           this.quakeEnvA = 0.0; this.quakeEnvB = 0.0;
           this.subNoiseHpf = this.makeBiquad();
           this.subNoiseLpf = this.makeBiquad();
@@ -1248,15 +1250,26 @@
           this.subDcL = { x1: 0, y1: 0 };
           this.subDcR = { x1: 0, y1: 0 };
 
-          // Global lagged parameters
-          this.orderR = 0.62; this.orderRTgt = 0.62;
-          this.torsionSemis = 0.0; this.torsionTgt = 0.0;
-          this.cryo = 0.0; this.cryoTgt = 0.0;
-          this.upperGain = 0.88; this.upperGainTgt = 0.88;
-          this.lowerGain = 0.94; this.lowerGainTgt = 0.94;
-          this.solitonGain = 0.52; this.solitonGainTgt = 0.52;
-          this.cavernGain = 0.34; this.cavernGainTgt = 0.34;
-          this.polyScale = 1.0; this.polyScaleTgt = 1.0;
+          // Global lagged parameters (initialized from live UI faders or silent 0.0 — never hardcoded loud!)
+          const initOrderR = (po && typeof po.orderR === 'number')       ? po.orderR       : 0.62;
+          const initTors   = (po && typeof po.torsionSemis === 'number') ? po.torsionSemis : 0.0;
+          const initCryo   = (po && typeof po.cryo === 'number')         ? po.cryo         : 0.0;
+          const initUpG    = (po && typeof po.upperGain === 'number')    ? po.upperGain    : 0.0;
+          const initLoG    = (po && typeof po.lowerGain === 'number')    ? po.lowerGain    : 0.0;
+          const initSoG    = (po && typeof po.solitonGain === 'number')  ? po.solitonGain  : 0.0;
+          const initCavG   = (po && typeof po.cavernGain === 'number')   ? po.cavernGain   : 0.0;
+          const initPoly   = (po && typeof po.polyScale === 'number')    ? po.polyScale    : 1.0;
+
+          this.orderR = initOrderR; this.orderRTgt = initOrderR;
+          this.torsionSemis = initTors; this.torsionTgt = initTors;
+          this.cryo = initCryo; this.cryoTgt = initCryo;
+          this.upperGain = initUpG; this.upperGainTgt = initUpG;
+          this.lowerGain = initLoG; this.lowerGainTgt = initLoG;
+          this.solitonGain = initSoG; this.solitonGainTgt = initSoG;
+          this.cavernGain = initCavG; this.cavernGainTgt = initCavG;
+          this.polyScale = initPoly; this.polyScaleTgt = initPoly;
+          this.bootEnv = 0.0;
+          this.hasSync = Boolean(po);
 
           // 24 UID-Keyed Autopoiet Slots (16 active max + 8 concurrent ASR release tails)
           this.oscSlots = Array.from({ length: 24 }, (_, i) => ({
@@ -1673,9 +1686,34 @@
           return oldest;
         }
 
+        flushBuffersForResume() {
+          const clrComp = (c) => {
+            c.bufL.fill(0); c.bufR.fill(0); c.idx = 0;
+            c.env = 0.0; c.gain = c.makeup; c.gainTgt = c.makeup; c.outL = 0.0; c.outR = 0.0;
+          };
+          const clrLim = (l) => {
+            l.bufL.fill(0); l.bufR.fill(0); l.idx = 0; l.cnt = 0;
+            l.inPeak = 0.0; l.prevReq = 1.0; l.gain = 1.0; l.tgtGain = 1.0; l.slope = 0.0; l.outL = 0.0; l.outR = 0.0;
+          };
+          [this.upComp, this.loComp, this.soComp, this.seComp, this.mastComp].forEach(clrComp);
+          [this.upLim, this.loLim, this.soLim, this.seLim, this.mastLim].forEach(clrLim);
+          this.chamPreL.buf.fill(0); this.chamPreR.buf.fill(0);
+          this.cavPreL.buf.fill(0);  this.cavPreR.buf.fill(0);
+          this.chamApL.forEach(a => a.buf.fill(0)); this.chamApR.forEach(a => a.buf.fill(0));
+          this.cavApL.forEach(a => a.buf.fill(0));  this.cavApR.forEach(a => a.buf.fill(0));
+          this.tankBufL.fill(0); this.tankBufR.fill(0);
+          this.fbL = 0.0; this.fbR = 0.0;
+          this.quakeEnvA = 0.0; this.quakeEnvB = 0.0;
+          for (let i = 0; i < 40; i++) this.voices[i].active = false;
+          for (let k = 0; k < 24; k++) this.oscSlots[k].lifeEnv = 0.0;
+          this.bootEnv = 0.0;
+        }
+
         handleMessage(msg) {
           if (!msg) return;
           if (msg.type === 'sync') {
+            const snapNow = !this.hasSync || Boolean(msg.snap);
+            if (msg.flush) this.flushBuffersForResume();
             const cnt = msg.count | 0;
             const nb  = msg.nodes;
             for (let k = 0; k < 24; k++) this.oscSlots[k].seen = false;
@@ -1698,7 +1736,7 @@
               sl.weightTgt  = nb[off + 6];
               sl.ratioTgt   = nb[off + 7];
               sl.modGlowTgt = nb[off + 8];
-              if (res.fresh) {
+              if (res.fresh || snapNow) {
                 sl.rowS = rowF;
                 sl.pan = sl.panTgt; sl.spin = sl.spinTgt; sl.energy = sl.energyTgt;
                 sl.pulse = sl.pulseTgt; sl.weight = sl.weightTgt; sl.ratio = sl.ratioTgt;
@@ -1724,6 +1762,17 @@
             this.solitonGainTgt = m[5];
             this.cavernGainTgt  = m[6];
             this.fundMidi       = m[7] || 28.0;
+            if (snapNow) {
+              this.polyScale    = this.polyScaleTgt;
+              this.orderR       = this.orderRTgt;
+              this.torsionSemis = this.torsionTgt;
+              this.cryo         = this.cryoTgt;
+              this.upperGain    = this.upperGainTgt;
+              this.lowerGain    = this.lowerGainTgt;
+              this.solitonGain  = this.solitonGainTgt;
+              this.cavernGain   = this.cavernGainTgt;
+            }
+            this.hasSync = true;
 
           } else if (msg.type === 'quake') {
             this.quakeEnvA = 1.0;
@@ -1796,6 +1845,11 @@
           if (!out || out.length < 2) return true;
           const outL = out[0], outR = out[1];
           const nFrames = outL.length, sr = this.sr, invSr = this.invSr, twoPi = this.twoPi;
+          if (!this.hasSync) {
+            outL.fill(0.0); outR.fill(0.0);
+            return true;
+          }
+          const bootInc = invSr / 0.18;
 
           const lagFast  = 1.0 - Math.exp(-1.0 / (0.06 * sr));
           const lagPan   = 1.0 - Math.exp(-1.0 / (0.08 * sr));
@@ -2194,8 +2248,10 @@
             this.stepCompander(this.mastComp, mixL, mixR, mixCtl);
             this.stepTrueLimiter(this.mastLim, this.mastComp.outL, this.mastComp.outR);
 
-            const mL = this.mastLim.outL;
-            const mR = this.mastLim.outR;
+            if (this.bootEnv < 1.0) this.bootEnv = Math.min(1.0, this.bootEnv + bootInc);
+            const bootGain = this.bootEnv < 1.0 ? (this.bootEnv * this.bootEnv * (3.0 - 2.0 * this.bootEnv)) : 1.0;
+            const mL = this.mastLim.outL * bootGain;
+            const mR = this.mastLim.outR * bootGain;
 
             outL[s] = Number.isFinite(mL) ? Math.max(-0.98, Math.min(0.98, mL)) : 0.0;
             outR[s] = Number.isFinite(mR) ? Math.max(-0.98, Math.min(0.98, mR)) : 0.0;
@@ -2235,6 +2291,7 @@
     const audioEngine = {
       ctx: null,
       node: null,
+      gainNode: null,
       running: false,
       initializing: false,
       nodesBuf: new Float32Array(MAX_NODES * 9),
@@ -2265,8 +2322,8 @@
       }
     }
 
-    function pushAudioSyncNow() {
-      if (!audioEngine.running || !audioEngine.node) return;
+    function pushAudioSyncNow(snapGains, flushResume) {
+      if (!audioEngine.node || (!audioEngine.running && !snapGains)) return;
       const nodes     = lattice.nodes;
       const cnt       = Math.min(MAX_NODES, nodes.length);
       const torsSemis = state.torsion * 7.0;
@@ -2301,9 +2358,16 @@
       mb[6] = state.cavernGain;
       mb[7] = state.fundMidi;
 
-      audioEngine.node.port.postMessage({ type: 'sync', count: cnt, nodes: nb, meta: mb });
+      audioEngine.node.port.postMessage({
+        type:  'sync',
+        count: cnt,
+        nodes: nb,
+        meta:  mb,
+        snap:  Boolean(snapGains),
+        flush: Boolean(flushResume)
+      });
     }
-    syncAudioImmediate = pushAudioSyncNow;
+    syncAudioImmediate = () => pushAudioSyncNow(false, false);
 
     // Wire Audio Triggers Declared in Chunk 1
     playSolitonAudio = function (nA, nB, durSec, isPhantom, nActive) {
@@ -2362,10 +2426,22 @@
             await ctx.audioWorklet.addModule(dataUrl);
           }
 
+          const cntNow = Math.min(MAX_NODES, lattice.nodes.length);
           const node = new AudioWorkletNode(ctx, 'ergospheric-wavefield-v3', {
             numberOfInputs: 0,
             numberOfOutputs: 1,
-            outputChannelCount: [2]
+            outputChannelCount: [2],
+            processorOptions: {
+              fundMidi:     state.fundMidi,
+              orderR:       lattice.orderR,
+              torsionSemis: state.torsion * 7.0,
+              cryo:         (lattice.adiabaticTimer > 0 || lattice.fdnFlushTimer > 0) ? 1.0 : 0.0,
+              upperGain:    state.upperGain,
+              lowerGain:    state.lowerGain,
+              solitonGain:  state.solitonGain,
+              cavernGain:   state.cavernGain,
+              polyScale:    Math.sqrt(8.0 / Math.max(4, cntNow))
+            }
           });
 
           node.port.onmessage = (ev) => {
@@ -2381,13 +2457,23 @@
             }
           };
 
-          node.connect(ctx.destination);
-          audioEngine.ctx  = ctx;
-          audioEngine.node = node;
+          const masterGain = ctx.createGain();
+          masterGain.gain.setValueAtTime(0.0, ctx.currentTime);
+          audioEngine.ctx      = ctx;
+          audioEngine.node     = node;
+          audioEngine.gainNode = masterGain;
+
+          // Snap worklet to exact live fader state BEFORE connecting to output or resuming clock
+          pushAudioSyncNow(true, false);
+          node.connect(masterGain);
+          masterGain.connect(ctx.destination);
 
           if (ctx.state === 'suspended') await ctx.resume();
+          const t0 = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(t0);
+          masterGain.gain.setValueAtTime(0.0, t0);
+          masterGain.gain.linearRampToValueAtTime(1.0, t0 + 0.12);
           audioEngine.running = true;
-          pushAudioSyncNow();
           updateAudioStatusUI('DSP ONLINE (' + Math.round(ctx.sampleRate) + ' Hz)', 'emerald');
         } catch (err) {
           if (logTelemetryEvent) logTelemetryEvent('AudioWorklet Init Error', '#ef4444', 'Browser blocked AudioWorklet: ' + err.message);
@@ -2398,16 +2484,39 @@
         return;
       }
 
-      if (audioEngine.ctx.state === 'running') {
-        await audioEngine.ctx.suspend();
-        audioEngine.running = false;
-        lattice.subRms = 0.0; lattice.midRms = 0.0; lattice.cavernRms = 0.0;
-        updateAudioStatusUI('DSP SUSPENDED (60 FPS FIELD LIVE)', 'amber');
-      } else {
-        await audioEngine.ctx.resume();
-        audioEngine.running = true;
-        pushAudioSyncNow();
-        updateAudioStatusUI('DSP ONLINE (' + Math.round(audioEngine.ctx.sampleRate) + ' Hz)', 'emerald');
+      audioEngine.initializing = true;
+      try {
+        if (audioEngine.ctx.state === 'running') {
+          audioEngine.running = false;
+          if (audioEngine.gainNode) {
+            const t0 = audioEngine.ctx.currentTime;
+            audioEngine.gainNode.gain.cancelScheduledValues(t0);
+            audioEngine.gainNode.gain.setValueAtTime(audioEngine.gainNode.gain.value, t0);
+            audioEngine.gainNode.gain.linearRampToValueAtTime(0.0, t0 + 0.035);
+            await new Promise(r => setTimeout(r, 40));
+          }
+          await audioEngine.ctx.suspend();
+          lattice.subRms = 0.0; lattice.midRms = 0.0; lattice.cavernRms = 0.0;
+          updateAudioStatusUI('DSP SUSPENDED (60 FPS FIELD LIVE)', 'amber');
+        } else {
+          if (audioEngine.gainNode) {
+            const tPre = audioEngine.ctx.currentTime;
+            audioEngine.gainNode.gain.cancelScheduledValues(tPre);
+            audioEngine.gainNode.gain.setValueAtTime(0.0, tPre);
+          }
+          pushAudioSyncNow(true, true);
+          await audioEngine.ctx.resume();
+          if (audioEngine.gainNode) {
+            const t0 = audioEngine.ctx.currentTime;
+            audioEngine.gainNode.gain.cancelScheduledValues(t0);
+            audioEngine.gainNode.gain.setValueAtTime(0.0, t0);
+            audioEngine.gainNode.gain.linearRampToValueAtTime(1.0, t0 + 0.12);
+          }
+          audioEngine.running = true;
+          updateAudioStatusUI('DSP ONLINE (' + Math.round(audioEngine.ctx.sampleRate) + ' Hz)', 'emerald');
+        }
+      } finally {
+        audioEngine.initializing = false;
       }
     }
     // === END OF CHUNK 2 OF 5 (PASTE CHUNK 3 DIRECTLY BELOW THIS LINE) ===    // === START OF CHUNK 3 OF 5 ===
