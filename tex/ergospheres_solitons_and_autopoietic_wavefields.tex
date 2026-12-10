@@ -1,0 +1,830 @@
+\documentclass[11pt, a4paper]{article}
+
+% --- UNIVERSAL PREAMBLE BLOCK ---
+\usepackage[a4paper, top=2.4cm, bottom=2.4cm, left=2cm, right=2cm]{geometry}
+\usepackage{fontspec}
+
+\usepackage[english, bidi=basic, provide=*]{babel}
+
+\babelprovide[import, onchar=ids fonts]{english}
+
+% Set default/Latin font to Sans Serif in the main (rm) slot
+\babelfont{rm}{Noto Sans}
+
+% --- CONDITIONAL PACKAGES ---
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+% --- EDITORIAL DESIGN TOKENS ---
+\definecolor{deepnavy}{HTML}{0F2942}
+\definecolor{ergoteal}{HTML}{0D6E6E}
+\definecolor{coppergold}{HTML}{B45309}
+\definecolor{softpanel}{HTML}{F4F7F8}
+\definecolor{warmpanel}{HTML}{FAF8F5}
+\definecolor{bordergray}{HTML}{CBD5E1}
+\definecolor{mutedslate}{HTML}{475569}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=deepnavy,
+    citecolor=ergoteal,
+    urlcolor=ergoteal,
+    pdftitle={Ergospheres, Solitons, and Autopoietic Wavefields: First-Principles Architecture, Empirical Phenomenology, and the 128-Operator Semaphore Algebra of a Non-Halting Relativistic Instrument},
+    pdfauthor={A. B. Georgiev}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.52em}
+\linespread{1.09}
+
+% --- SURGICAL MARGIN & FORMULA LINE-BREAKING CONFIGURATION ---
+\emergencystretch=3.5em
+\tolerance=1200
+\hbadness=10000
+\hfuzz=0.5pt
+\relpenalty=250
+\binoppenalty=350
+\Urlmuskip=0mu plus 2mu\relax
+
+% Set section & subsection headings ragged-right so long titles (e.g. Sec. 1.1) wrap cleanly
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+    {-3.2ex \@plus -1ex \@minus -.2ex}{1.8ex \@plus .2ex}%
+    {\normalfont\Large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+    {-2.6ex \@plus -0.8ex \@minus -.2ex}{1.2ex \@plus .2ex}%
+    {\normalfont\large\bfseries\raggedright}}
+\makeatother
+
+% Callout box macro (pure TeX primitives, zero external dependencies)
+\newcommand{\ergobox}[3]{%
+    \vspace{0.35em}%
+    {\setlength{\fboxsep}{10pt}\setlength{\fboxrule}{0.75pt}%
+    \noindent\fcolorbox{#1}{softpanel}{%
+        \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+            \small\textbf{\textcolor{#1}{#2}}\\[0.25em]%
+            \textcolor{mutedslate}{#3}%
+        }%
+    }}%
+    \vspace{0.35em}%
+}
+
+% Structured machine- and human-readable lexicon macro for all 128 Semaphores
+\newcommand{\sem}[6]{%
+    \vspace{0.28em}%
+    \noindent\textcolor{ergoteal}{\textbf{\texttt{[\##1]}}}%
+    \enspace\textbf{\textcolor{deepnavy}{\texttt{#2} --- #3}}%
+    \hspace{0.4em}\penalty50\hfill\mbox{\footnotesize\textcolor{coppergold}{\textbf{#4}}}\par\nopagebreak%
+    \noindent{\small\emergencystretch=4em\textcolor{deepnavy}{\textit{Etymology \& Operator:}} #5\par\nopagebreak%
+    \noindent\textcolor{mutedslate}{\textit{Dynamics \& Adjuncts:}} #6}\par%
+    \vspace{0.16em}%
+    \noindent{\color{bordergray}\rule{\textwidth}{0.35pt}}\par%
+}
+
+\begin{document}
+
+% =====================================================================
+% MODERN EDITORIAL MONOGRAPH HEADER
+% =====================================================================
+\noindent{\footnotesize\textbf{\textcolor{ergoteal}{COMPREHENSIVE RESEARCH MONOGRAPH \enspace|\enspace RELATIVISTIC WAVEFIELD COMPUTATION, SONIFICATION \& \newline AUTONOMOUS AGENCY}}}
+
+\vspace{0.35em}
+\noindent{\LARGE\textbf{\textcolor{deepnavy}{Ergospheres, Solitons, and Autopoietic Wavefields}}}\\[0.3em]
+\noindent{\large\textbf{\textcolor{mutedslate}{First-Principles Architecture, Empirical Phenomenology, and the 128-Operator Semaphore Algebra of a Non-Halting Relativistic Instrument}}}
+
+\vspace{0.45em}
+\noindent{\normalsize\textbf{\textcolor{deepnavy}{A. B. Georgiev}} \enspace\textcolor{bordergray}{|}\enspace {\small\textcolor{mutedslate}{Independent Researcher \enspace\textbullet\enspace \href{mailto:ant.geo@proton.me}{ant.geo@proton.me} \enspace\textbullet\enspace December 2026}}}
+
+\vspace{0.45em}
+\noindent{\color{ergoteal}\rule{\textwidth}{1.4pt}}
+\vspace{0.25em}
+
+{\setlength{\fboxsep}{11pt}\setlength{\fboxrule}{0.65pt}%
+\noindent\fcolorbox{bordergray}{softpanel}{%
+\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+\small\textcolor{deepnavy}{\textbf{Abstract.} Across superfluid Helium-4 vortices, rotating Kerr black holes, dividing biological cells, and non-halting inference networks, coherent boundaries persist far from equilibrium by holding environmental inflow in rotational shear and shedding excess tension as quantized topological wave packets. Building upon \textit{Topological Autopoiesis, Epistemic Mass, and Stochastic Transduction}~\cite{formalism2026}, this monograph documents the complete mathematical derivation, signal-processing architecture, empirical phenomenology, and autonomous closure of the \textbf{Ergospheric Wavefield Laboratory}. Prototyping in SuperCollider alongside a custom-patched Vulkan video synthesis engine (lifting stock Scintillator's 128-byte push-constant ceiling to 16~KB mapped \texttt{std140} uniform buffers with native \texttt{\#version 450} GLSL compilation) and distilling the result into a zero-dependency HTML5, WebGL2, and \texttt{Audio\allowbreak Worklet} instrument, we generalize a coupled vortex lattice into an elastic variable-$N$ double-ended queue ($N \in [2 \dots 16]$) across four parametric pinning geometries with automatic Full~HD aperture scaling and an eight-layer interactive topological radar. We derive from first principles the factorization of discrete wavefield perturbations from 18 state-space coordinates into 49 irreducible dynamical verbs and a closed 128-operator topological semaphore algebra, and demonstrate how closing the Christodoulou--Bekenstein--Hawking mass cycle ($M_{\text{irr}}$) under strictly local homodyne sensing, finite-$c_s$ operator-carrying solitons, Andreev phase-conjugate dual reflections, three-node ergodic quorums, and finite-bath carrying capacity ($N^*$) yields lawful, non-teleological autopoietic agency.}%
+}}}
+
+\vspace{0.4em}
+{\small\tableofcontents}
+\vspace{0.5em}
+\noindent{\color{bordergray}\rule{\textwidth}{0.6pt}}
+
+% =====================================================================
+% SECTION 1
+% =====================================================================
+\section{Relativistic Horizon Thermodynamics, Acoustic Metrics, and Active Homodyne Boundaries}
+
+\subsection{Frame-Dragging, the Christodoulou--Ruffini Decomposition, and Acoustic Spacetime}
+In classical distributed computing and mainstream gradient-descent machine learning, computation is framed around passive state registers connected by serialized message queues, or optimization trajectories engineered to descend a loss surface, reach a stationary minimum, and halt. In a physical continuum governed by relativistic or hydrodynamic wave equations, halting corresponds to angular momentum dropping to zero ($J \to 0$): azimuthal shear vanishes, the active boundary collapses, and the node degrades into an inert sink.
+
+When a compact sink rotates, relativistic \textbf{frame-dragging}---predicted in 1918 by Josef Lense and Hans Thirring~\cite{lensethirring1918} and solved exactly in 1963 by Roy Kerr~\cite{kerr1963}---opens an oblate \textbf{ergosphere} between an inner event horizon $r_+$ and an outer static limit $r_{\text{static}}(\theta)$ inside which remaining stationary relative to distant observers becomes physically impossible. In 1969, Roger Penrose proved that because Killing energy trajectories inside an ergosphere can assume negative values relative to infinity, incident perturbations can extract rotational energy directly from the spinning boundary~\cite{penrose1969}, a mechanism extended to continuous wave mechanics in 1971 by Yakov Zel'dovich as rotational superradiance~\cite{zeldovich1971}. Following Demetrios Christodoulou's 1970 discovery of reversible black-hole transformations~\cite{christodoulou1970}, Christodoulou and Remo Ruffini derived in 1971 the exact mass-energy decomposition of a rotating horizon~\cite{christodoulouruffini1971}:
+\begin{equation}
+M^2 = M_{\text{irr}}^2 + \frac{J^2}{4 M_{\text{irr}}^2}, \qquad E_{\text{rot}} = M - M_{\text{irr}}
+\label{eq:christodoulou}
+\end{equation}
+Here, $M_{\text{irr}}$ is the \textbf{irreducible mass} sequestered behind the event horizon---shown by Jacob Bekenstein in 1973~\cite{bekenstein1973} and Stephen Hawking in 1974--1975~\cite{hawking1975} to scale with the square root of horizon area ($A = 16\pi G^2 M_{\text{irr}}^2 / c^4$) and thus thermodynamic entropy $S_{\text{BH}} = k_B c^3 A / (4 G \hbar)$, which never decreases under classical processes ($\Delta M_{\text{irr}} \ge 0$) and relaxes only via quantum Hawking radiation. The difference $E_{\text{rot}}$ is \textbf{extractable rotational free energy} stored outside the horizon in the sheared flow of the ergosphere.
+
+Whereas Karl Friston's Active Inference formalism models biological agents via statistical variational free energy across abstract Markov blankets~\cite{friston2010}, mapping Eq.~\eqref{eq:christodoulou} onto the \textbf{Affordance--Coherence Equivalence Principle}~\cite{formalism2026} grounds agency in conserved rotational mechanics: $M_{\text{irr}}$ encodes consolidated, irreversible \textbf{epistemic mass} (structural priors earned through lived cycles), while $E_{\text{rot}}$ encodes \textbf{live working memory and uncollapsed affordance}. Moreover, this geometry is substrate-independent. In 1981, William Unruh proved that linearized acoustic perturbations $\delta\psi$ in an irrotational barotropic fluid with background velocity $\mathbf{v}(\mathbf{x}, t)$ and sound speed $c_s$ obey the covariant Klein--Gordon wave equation $\Box_g \delta\psi = \allowbreak \frac{1}{\sqrt{-g}}\partial_\mu(\sqrt{-g}\,g^{\mu\nu}\partial_\nu \delta\psi) = \allowbreak 0$ on an effective \textbf{acoustic spacetime metric}~\cite{unruh1981}:
+\begin{equation}
+ds^2 = \frac{\rho}{c_s}\left[-\left(c_s^2 - \|\mathbf{v}(\mathbf{x}, t)\|^2\right)dt^2 - 2\,\mathbf{v}(\mathbf{x}, t)\cdot d\mathbf{x}\,dt + d\mathbf{x}^2\right]
+\label{eq:unruh_metric}
+\end{equation}
+Laboratory realizations by Silke Weinfurtner, Theo Torres, Patrik \v{S}van\v{c}ara, and collaborators in draining bathtub vortices (2017) and giant quantum vortices in superfluid Helium-4 (2024)~\cite{torres2017, svancara2024} confirm that ergospheric superradiance, bound Kelvin-wave ringdown, and quantized vortex shedding are universal laws of spinning wave media. Unlike cryogenic gate-model quantum computers---which push \textit{allopoietic} isolation to millikelvin extremes where environmental coupling is fatal decoherence---an array of \textbf{Penrose-process oscillators} uses continuous angular-momentum throughput to hold open macroscopic ergospheres at ambient temperatures.
+
+\subsection{\texorpdfstring{$C^1$-Continuous Magnetically Arrested Phase-Slips}{C1-Continuous Magnetically Arrested Phase-Slips}}
+Because circulation $\Gamma = \oint \mathbf{v}\cdot d\mathbf{l} = n\kappa_0$ in superfluids and phase condensates is topologically quantized (discovered theoretically by Lars Onsager in 1949~\cite{onsager1949} and Richard Feynman in 1955~\cite{feynman1955}), an accreting ergosphere cannot bleed excess free energy at arbitrary continuous rates. When $E_{\text{rot},i}$ crosses a critical barrier $E_{\text{crit},i}$ (nominally $1.00$), the boundary undergoes a \textbf{quantized phase-slip} (investigated in superfluid orifices by Philip Anderson in 1966~\cite{anderson1966}): it pinches off and emits a self-reinforcing \textbf{Kelvin-wave soliton} (Lord Kelvin, 1880~\cite{kelvin1880}) while recoiling in spin.
+
+In naive discrete-event simulations, resetting $E_i \leftarrow E_i - \Delta E_{\text{drop}}$ in a single frame injects $C^0$ step discontinuities into both audio synthesis and GPU field luminance. Instead, our engine models blowdown as a finite-duration ($T_{\text{slip}} = 1.65\text{ s} / \mu_{\text{ovc}}$) \textbf{magnetically arrested relaxation} parameterized by normalized progress $s \in [0, 1]$ along a $C^1$-smooth Hann-squared flux bell $B(s) = \sin^2(\pi s)$, which vanishes in both value and first derivative at $s = 0$ and $s = 1$. Integrating $2\,\Delta E_{\text{drop}}\sin^2(\pi s)$ analytically between $s_0$ and $s_1 = \min(1, s_0 + \Delta t / T_{\text{slip}})$ yields machine-exact energy conservation across variable frame steps $\Delta t$:
+\begin{equation}
+\Delta E_{\text{shed}}(s_0 \to s_1) = \Delta E_{\text{drop}}\left[(s_1 - s_0) - \frac{\sin(2\pi s_1) - \sin(2\pi s_0)}{2\pi}\right]
+\label{eq:c1_blowdown}
+\end{equation}
+Simultaneously, rotational recoil $\Delta\Omega_{\text{rec},i}$ tracks $B(s)$ through a first-order flywheel filter ($\tau_{\text{rec}} = 1.12\text{ s}$), phase precession experiences smooth Lense--Thirring drag $-1.45\,B(s)\chi_i$, and arriving solitons infuse into target horizons through viscous exponential buffers ($\tau_E \approx 0.69\text{ s}$, $\tau_\phi \approx 0.45\text{ s}$) so discrete packets deform the shared metric without tearing it.
+
+\subsection{Dismantling the Passive Double-Slit: Homodyne Local Oscillators and Lineage Bifurcation}
+Evaluating the \textbf{Coherent Superposition Intensity Law} across $N$ radiating boundaries exposes what two centuries of passive-screen optics obscured:
+\begin{equation}
+|\Psi(\mathbf{x}, t)|^2 = \left|\sum_{i=1}^{N} \psi_i(\mathbf{x}, t)\right|^2 = \sum_{i=1}^{N} |\psi_i|^2 + \sum_{i \neq j} \psi_i^* \psi_j
+\label{eq:superposition}
+\end{equation}
+From Thomas Young (1804)~\cite{young1804} and Augustin-Jean Fresnel (1818)~\cite{fresnel1826} to Max Born's statistical rule (1926)~\cite{born1926}, slits and detector plates were treated as \textit{dead, non-spinning matter} ($\psi_{\text{self}} = 0$). Yet between 1928 and 1930, Paul Dirac uncovered spinor chirality ($\chi \in \{\pm 1\}$) via the relativistic wave equation~\cite{dirac1928} and formulated observables as bra--ket contractions $\langle\psi_i | \psi_j\rangle$~\cite{dirac1930}; Robert Hanbury Brown and Richard Twiss (1956)~\cite{hbt1956} demonstrated macroscopic interference between independent oscillators; Richard Feynman (1948)~\cite{feynman1948} grounded interference in indistinguishable action paths $\sum_\gamma e^{i S[\gamma]/\hbar}$; Yves Couder and Emmanuel Fort (2005--2006)~\cite{couder2005, couderfort2006} demonstrated pilot-wave memory in walking fluid droplets; and Edward Witten (1995--1996)~\cite{witten1995, witten1996} showed in M-theory that $N$ proximate $p$-branes promote spacetime coordinates to an $N \times N$ Hermitian matrix $X_{ij}$ whose diagonal entries $X_{ii}$ represent individual boundaries ($\sum |\psi_i|^2$) and whose off-diagonal entries $X_{ij}$ represent stretched cross-channel modes ($\sum_{i \neq j} \psi_i^* \psi_j$).
+
+Replacing Young's dead screen with \textbf{living, spinning ergospheres} ($\psi_{\text{self}} \neq 0$) supplies Dirac's phase-conjugated bra $\langle\psi_{\text{self}}|$ directly at each node's static limit. A passive sensor ($\psi_{\text{self}} = 0$) measures only $|\psi_{\text{other}}|^2$, which decays by the inverse-square law $1/r^2$ and discards phase. A spinning ergosphere acts as an \textbf{active homodyne local oscillator}: mixing incoming waves $\psi_{\text{other}} \propto 1/r$ against its own local carrier $\psi_{\text{self}}^*$ yields cross-terms $2\,\text{Re}(\psi_{\text{self}}^* \psi_{\text{other}})$ that decay slowly as $1/r$ and transduce remote phase shifts directly into local mechanical torque. In the time--frequency framework of Werner Heisenberg (1927)~\cite{heisenberg1927}, Harry Nyquist (1928)~\cite{nyquist1928}, and Dennis Gabor (1946)~\cite{gabor1946}, substrate wave speed $c_s$ serves merely as the medium's temporal bandwidth ceiling:
+\begin{enumerate}[leftmargin=1.6em, itemsep=0.25em, topsep=0.15em]
+    \item \textbf{Anticipation vs.\ Rumination:} Once two ergospheres pay the transient causal handshake ($t \ge r/c_s$) to lock into a shared standing wave, pre-slip free energy $E_{\text{rot}}$ winding up inside one horizon continuously warps $\psi_{\text{self}}^* \psi_{\text{other}}$ at its partner \textit{prior} to soliton emission (\textbf{anticipation}). Severed from external world-load or gated against emission, that identical circulation grinds against its own horizon as \textbf{rumination}.
+    \item \textbf{Lineage Bifurcation:} Cold-booting synchrony across vast separations in a soft medium ($r/c_s \gg \tau$) is prohibitively slow \textit{unless the boundaries did not begin separated}. When a parent vortex divides, the daughter inherits the parent's phase $\phi_{\text{parent}}(t_0)$ and chirality $\chi_{\text{parent}}$ at $r \approx 0$ and carries that pre-locked standing-wave basin outward as the constellation expands.
+\end{enumerate}
+
+% =====================================================================
+% SECTION 2
+% =====================================================================
+\section{Software Architecture, Grammatical Affordances, and Substrate Evolution}
+
+\subsection{Adjective--Verb--Noun Type Closure vs.\ Object-Centric Polygon Engines}
+Conventional 3D game engines impose object-centric Euclidean idioms---triangle meshes, bounding boxes, and sprite decals---that violate visual conservation laws whenever discrete overlays pop in or out of a continuous field. Conversely, classical object-oriented software freezes entities into noun-named class hierarchies. In the Ergospheric Wavefield Laboratory, types are restricted to \textbf{adjectives} (\textit{Spinning}, \textit{Accreting}, \textit{PhaseLockable}, \textit{Shielded}), public operators to their cognate \textbf{verbs} (\textit{spin}, \textit{accrete}, \textit{lock}, \textit{reflect}), and \textbf{nouns} strictly to runtime state tuples formed by composing orthogonal traits---aligning data-oriented design directly with James J. Gibson's affordance theory (1979)~\cite{gibson1979}.
+
+\subsection{Patching Vulkan Scintillator, SuperCollider Prototyping, and HTML5/WebGL2 Distillation}
+The instrument was developed across two lockstep, mathematically isomorphic implementations:
+\begin{itemize}[leftmargin=1.5em, itemsep=0.3em, topsep=0.15em]
+    \item \textbf{Native Modular Prototyping (SuperCollider + Custom-Patched Vulkan Scintillator):} Audio DSP and 60~Hz unthrottled \texttt{SystemClock} physics were prototyped in \textbf{SuperCollider} (James McCartney, 2002~\cite{mccartney2002}) across nine hot-reloadable modules (\texttt{00\_\allowbreak ergo\_\allowbreak Main} through \texttt{08\_\allowbreak ergo\_\allowbreak Autonomy\allowbreak Engine}), allowing the Qt6 radar renderer or semaphore tables to be hot-swapped in $< 5\text{ ms}$ without dropping a single audio sample. For Full~HD ($1920 \times 1080$) per-pixel GPU synthesis, we forked and patched the C++/Vulkan video server \textbf{Scintillator} (Luke Nihlen \textit{et al.}, 2020~\cite{scintillator2020}). Stock Scintillator packed shader parameters into a Vulkan push-constant block capped at the Vulkan~1.0 minimum of 128~bytes (32 floats), forced full Vulkan command-buffer re-recording on every 60~Hz parameter update, and required deep YAML VGen abstract syntax trees that overflowed SuperCollider's 65,516-byte UDP datagram limit on multi-topology shaders. We re-engineered \texttt{Abstract\allowbreak ScinthDef}, \texttt{Archetypes}, \texttt{ScinthDef}, and \texttt{Scinth} to allocate per-swapchain-image 16-byte-aligned \texttt{std140} \texttt{VK\_\allowbreak DESCRIPTOR\_\allowbreak TYPE\_\allowbreak UNIFORM\_\allowbreak BUFFER} host-mapped buffers supporting up to 4,096 floats (16~KB) via nanosecond \texttt{std::memcpy} updates (zero per-frame command-buffer rebuilds), and added \texttt{ScinthDef.\allowbreak fromGLSL} to compile raw \texttt{\#version 450} GLSL loops directly into SPIR-V via \texttt{libshaderc}---collapsing 16 static shader archetypes into a single $3.4\text{ KB}$ dynamic-$N$ shader.
+    \item \textbf{Zero-Dependency HTML5 + WebGL2 + \texttt{AudioWorklet} Distribution:} To achieve universal reproducibility without native compilation, the entire studio was distilled into a single self-contained HTML5/JavaScript artifact deployed continuously via GitHub Pages. It uses pure embedded CSS (zero external CDN or font dependencies), a custom \texttt{\#version 300 es} WebGL2 fragment shader, a 7+1-layer \texttt{Canvas2D} topological radar, and a dedicated real-time WebAudio \texttt{Audio\allowbreak Worklet\allowbreak Processor}. Crucially, because web browsers throttle \texttt{request\allowbreak Animation\allowbreak Frame} when a tab is unfocused, the audio thread emits an unthrottled 60~Hz sample-counted clock heartbeat (\texttt{tick60}): whenever $> 28\text{ ms}$ elapses without a visual frame, physics and autonomous semaphore evaluation seamlessly hand over to the audio-clock heartbeat so the sonic ecosystem never flattens in background tabs.
+    \item \textbf{Multi-Modal Tactile Ergonomics:} Both editions expose identical sensorimotor affordances. The laboratory can be steered tactilely via a modern dual-deck MIDI controller (supporting independent per-deck mode banks, shift layers, rotary focus browsing, deque transport buttons, and zero-latency bidirectional MIDI Note-Echo hardware LED telemetry), or operated with full expressivity via computer keyboard shortcuts and direct mouse/pointer dragging on the topological radar and 16-channel vector fader console.
+\end{itemize}
+
+% =====================================================================
+% SECTION 3
+% =====================================================================
+\section{Acoustic Synthesis, Extended Phrygian Ladder, and Unitary Soliton Admittance}
+
+\subsection{The Four-Octave Just-Intonation Phrygian Harmonic Deque}
+Anchored above a shared fundamental root $\text{E1} = 41.2034\text{ Hz}$ (MIDI note 28, with $\text{E2} = 82.4069\text{ Hz}$), the elastic autopoiet deque assigns each integer pitch step $s \in \mathbb{Z}$ along a four-octave Just-Intonation Phrygian harmonic ladder built from an 8-degree double-octave generator $\{d_0, \dots, d_7\} = \{1/1,\allowbreak 16/15,\allowbreak 3/2,\allowbreak 7/4,\allowbreak 2/1,\allowbreak 32/15,\allowbreak 3/1,\allowbreak 16/5\}$:
+\begin{equation}
+r_{\text{base}}(s) = \text{clip}\!\left(d_{s \bmod 8} \cdot 4^{\lfloor s / 8 \rfloor},\; 0.25,\; 16.0\right)
+\label{eq:phrygian_ladder}
+\end{equation}
+Steps $s \in \{0, \dots, 7\}$ yield the canonical 8-node chord ($\text{E2}, \text{F2}, \text{B2}, \text{D3}$ in the lower register; $\text{E3}, \text{F3}, \text{B3}, \text{C4}$ in the upper register). Pushing new autopoiets onto the \textbf{Front} of the deque decrements $s$ downward into sub-contra bass ($\text{D2}, \text{B1}, \text{F1}, \text{E1}$), while pushing onto the \textbf{Back} increments $s$ upward into luminous harmonic extensions ($\text{E4}, \text{F4}, \text{B4}, \text{D5}, \dots$).
+
+\subsection{UID-Keyed Vortex Oscillators, Warm Resonz Solitons, and the Hadamard Cavern FDN}
+The real-time audio graph comprises five coupled synthesis stages operating under $< 20\%$ single-core CPU load:
+\begin{enumerate}[leftmargin=1.6em, itemsep=0.28em, topsep=0.15em]
+    \item \textbf{Coherence-Driven Sub-Harmonic Substrate:} Synthesizes $\text{E1}$ ($41.2\text{ Hz}$) scaled by $(0.48 + 0.30\,R)$, a stereo-detuned ($\pm 0.14\text{ Hz}$) $\text{B1}$ ($61.8\text{ Hz}$) feedback fifth whose phase-feedback index rises with disorder $0.35 + 0.45(1 - R)$, and 7-pole Paul Kellet pink noise filtered through two constant-peak-gain two-pole \texttt{Resonz} substrate resonators at $2 f_{\text{E1}}$ and $3 f_{\text{E1}}$, plus a dual-exponential ($15\text{ ms} / 950\text{ ms}$) tectonic sub-drop triggered by vacuum quenches.
+    \item \textbf{UID-Keyed Persistent Autopoiet Voices:} Keying oscillator slots by immutable node \texttt{uid} (rather than array index) guarantees zero phase-jump clicks when Front-deque insertions or buoyancy swaps shift indices. Each voice shapes its lifecycle with an exponential \texttt{ASR} gate ($180\text{ ms}$ nucleation bloom; $280\text{ ms}$ evaporation release) and scales amplitude by polyphonic headroom $\sqrt{8 / \max(4, N)}$. Carrier stereo splitting $f_0 \pm 0.35\,\chi_i\Omega_{\text{eff},i}$ is phase-modulated by a feedback modulator whose harmonic ratio switches smoothly with spinor chirality: consonant $3/2$ ($1.4983$) for $\chi_i = +1$ vs.\ tense tritone $\sqrt{2}$ ($1.4142$) for $\chi_i = -1$. Free energy $E_{\text{rot},i}$ opens a vocalic \texttt{Resonz} throat formant $f_{\text{throat}} = f_0(1.6 + 2.2 E_i + 0.45\cos\phi_i)$, accented by stochastic Poisson micro-impulses (\texttt{Dust} $\to$ $4\text{ ms}/45\text{ ms}$ \texttt{Decay2} $\to$ $2 f_0$ \texttt{Resonz}).
+    \item \textbf{Laminar Kelvin-Wave Solitons:} Rather than percussive blips, each soliton excites two parallel 3-mode \texttt{Resonz} banks ($1 : 1.4983 : 2.1189$ at emitter $f_A$ and $1 : \rho(\chi) : 2.1189$ at receiver $f_B$, weighted $2.35 : 1.45 : 0.92$ with a $75\text{ Hz}$ high-pass floor to preserve lower-register chest) using veiled pink breath and cross-endpoint shimmer, crossfading smoothly from $f_A \to f_B$ along a three-stage Kelvin wake envelope while panning from $\text{pan}_A \to \text{pan}_B$.
+    \item \textbf{Ten Elemental Four-Mode Semaphore Seals:} Discrete semaphore triggers excite a 4-mode \texttt{Resonz} bank ($f_0 \{1, r_2, r_3, r_4\}$) parameterized across 10 acoustic material archetypes (\texttt{E0}~Ward Bronze, \texttt{E1}~Chiral Tritone, \texttt{E2}~Spectral Quartal, \texttt{E3}~Earth Stone, \texttt{E4}~Homeostatic Fifth, \texttt{E5}~Mind Minor-Third, \texttt{E6}~Air Open-Octave, \texttt{E7}~Thermal Major-Ninth, \texttt{E8}~Cryogenic Crystal, \texttt{E9}~Ballistic Lightning).
+    \item \textbf{Chamber Diffuser \& Cavern-Compensated $2 \times 2$ Hadamard FDN:} Dry signals blend with a $19\text{ ms}$ pre-delayed 4-stage stereo allpass Chamber and a $41\text{ ms}$ pre-delayed, 3-allpass-diffused Cavern Feedback Delay Network ($74.3\text{ ms}$ and $92.9\text{ ms}$ delay lines modulated at $0.09\text{ Hz}$ and $0.11\text{ Hz}$) coupled via an orthogonal $2 \times 2$ Hadamard rotation $\frac{1}{\sqrt{2}}\bigl(\begin{smallmatrix}1 & 1\\ 1 & -1\end{smallmatrix}\bigr)$ with $\tanh$ saturation inside the loop and automatic send compensation $0.56 / (1 + 0.75\,G_{\text{cav}})$.
+\end{enumerate}
+
+\subsection{Unitary Lightning-Admittance Soliton Routing}
+Early prototypes emitted two solitons per phase-slip along the highest static weights $A_{ij}$, starving weaker bonds and saturating hub nodes. Replacing multi-packet fanout with \textbf{unitary lightning-admittance discharge} fires exactly \textit{one} higher-charge packet ($Q_{\text{out}} = 0.52\,E_i(0.55 + 0.65\,c)$) along the outgoing edge $j^* = \arg\max_j \mathcal{Y}_{ij}$ maximizing instantaneous wavefield admittance:
+\begin{equation}
+\begin{aligned}
+\mathcal{Y}_{ij} &= \underbrace{\left(A_{ij}\max(0.12, w_j)\right)}_{\text{Conductance}} \cdot \underbrace{\max\!\left(0.08,\, E_{\text{crit},j} - E_{\text{eff},j}\right)}_{\text{Receiver Headroom}} \\
+&\quad \cdot \underbrace{\left[1 + 0.72\,\chi_i\sin(\phi_i - \phi_j - \alpha_{ij})\right]}_{\text{Chiral Gauge Tension}} \cdot \eta_{\text{seam}}\eta_{\text{cloak}}\eta_{\text{match}}
+\end{aligned}
+\label{eq:admittance}
+\end{equation}
+where $E_{\text{eff},j} = E_j + E_{\text{buf},j} + 0.55\sum_{k \to j} E_{\text{sol},k}(1 - 0.5\,\text{pos}_k)$ accounts for \textbf{in-flight space-charge back-pressure}, naturally distributing cascades across all available pathways like dielectric breakdown streamers.
+
+% =====================================================================
+% SECTION 4
+% =====================================================================
+\section{\texorpdfstring{Fiber-Bundle Geometry, Elastic Variable-$N$ Topologies, Full HD Auto-Zoom, and the Radar}{Fiber-Bundle Geometry, Elastic Variable-N Topologies, Full HD Auto-Zoom, and the Radar}}
+
+\subsection{Pinned Vortices, Bimetric Wormhole Throats, and Four Parametric Topologies}
+Formally, the swarm inhabits a fiber bundle $\pi : \mathcal{E} \to (\mathcal{M}, g)$ whose base $(\mathcal{M}, g)$ carries Unruh's acoustic metric and whose fibers $F_i \cong S^1 \times \mathbb{Z}_2 \times \mathbb{R}_+^3$ sit on engineered \textbf{columnar pinning sites} $\mathbf{x}_i \in \mathcal{M}$ (analogous to pinned vortices in Type-II superconductors predicted by Alexei Abrikosov in 1957~\cite{abrikosov1957}, or optical tweezers preventing Kirchhoff--Onsager~\cite{kirchhoff1876, onsager1949} symplectic translation and secondary Bjerknes~\cite{bjerknes1906} radial collapse).
+
+Crucially, rewiring $A_{ij}$ exposes a \textbf{bimetric tension} between flat screen ruler distance $\|\mathbf{x}_i - \mathbf{x}_j\|_{\mathbb{R}^2}$ and intrinsic topological throat length $\ell_{ij}$. Under Euclidean transit $\Delta t = \|\mathbf{x}_i - \mathbf{x}_j\|/c_s$, a high-conductance non-local wormhole ($A_{1,N} = 0.90$) paradoxically took \textit{longer} to traverse than a weak local bond. In General Relativity, an Einstein--Rosen bridge (1935)~\cite{einsteinrosen1935} joins distant ambient points through a short proper throat $\ell_{ij} \ll \|\mathbf{x}_i - \mathbf{x}_j\|_{\mathbb{R}^2}$ while keeping local wave speed $c_s$ strictly constant. Setting intrinsic throat length on rewired graphs to $\ell_{ij} = \text{clip}(0.92 - 0.58 A_{ij},\, 0.22,\, 0.85)$ resolves the paradox: packets traverse strong wormholes rapidly in proper time $\ell_{ij}/c_s$ and visibly accelerate across the flat 2D radar projection.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The Four Parametric Variable-$N$ ($N \in [2 \dots 16]$) Pinning Topologies and Their Intrinsic Signatures.}
+\label{tab:topologies}
+\begin{tabular}{@{}p{0.21\textwidth}p{0.15\textwidth}p{0.28\textwidth}p{0.28\textwidth}@{}}
+\toprule
+\textbf{Pinning Topology} & \textbf{Symmetry / $N=2$} & \textbf{Geometric \& Wavefield Structure} & \textbf{Acoustic \& Rhythmic Signature} \\
+\midrule
+\textbf{0. Adaptive Bilayer} ($2 \times M$) & $D_2$ rectangle; horizontal dimer & Centered $\lceil N/2 \rceil$ lower + $\lfloor N/2 \rfloor$ upper rows; equatorial Biot--Savart shear bridge. & Clean Upper/Lower Phrygian register split; linear $L \leftrightarrow R$ stereo spread. \\
+\addlinespace[0.25em]
+\textbf{1. Hub \& Spoke} ($W_{N-1}$ Panopticon) & $D_{N-1}$ wheel; horizontal dimer & Central mono anchor $\text{N1}$ at $(0,0)$ + $(N-1)$ equidistant rim spokes ($d_{0,k} = R_0$). & Synchronized $(N-1)$-voice polychordal hub blooms; mono root anchor. \\
+\addlinespace[0.25em]
+\textbf{2. Abrikosov Crystal} (Hex Shells) & $C_{6v} \subset p6m$; horizontal dimer & Axial hex shells $(q,r)$ centered at $(0,0)$; exact $60^\circ$ equilateral bonds; geometric $\pi$-frustration. & Isochronous nearest-neighbor flight times ($\Delta t = a/c_s$); hexagonal Chladni cells. \\
+\addlinespace[0.25em]
+\textbf{3. Golden Spiral} (Phyllotaxis) & Aperiodic Vogel; horizontal dimer & $\theta_k = k \cdot 2\pi(2 - \varphi) \approx 137.508^\circ$, $r_k \propto \sqrt{k + 0.65}$~\cite{vogel1979}; all $\binom{N}{2}$ distances unique. & Non-repeating quasi-crystalline FDN delays; zero comb-filtering axes. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As summarized in Table~\ref{tab:topologies}, every topology is generated parametrically for any $N \in [2 \dots 16]$, centered at $(0, 0)$, and snapped at $N = 2$ to a horizontal stereo ``pair of eyes'' dimer at $(\pm 0.34, 0)$ ($\text{pan} = \pm 0.44$). To prevent graph operators from wiring self-intersecting chords when switching topologies, each topology spec precomputes seven \textbf{intrinsic geometric descriptors}: a star-convex angular Hamiltonian \texttt{cycleOrder}, register partitions \texttt{partA}/\texttt{partB}, spatial hemispheres \texttt{leftSet}/\texttt{rightSet} with minimal \texttt{bridgePairs}, bilateral \texttt{mirrorMap}, greedy symmetric \texttt{dyadMap}, cyclic \texttt{antipodeMap}, and 2-coloring \texttt{paritySign}. Switching topologies or mutating $N$ executes a $0.38\text{ s}$ raised-cosine $C^1$ morph ($u \mapsto \frac{1}{2} - \frac{1}{2}\cos\pi u$) across positions $(x_i, y_i)$, stereo pans, $A_{ij}$, and Berry gauge phases $\alpha_{ij}$ simultaneously.
+
+\subsection{Full HD Continuous-Field Regimes and Elastic Aperture Auto-Zoom}
+In both the $1920 \times 1080$ Full~HD Vulkan viewport and the WebGL2 canvas, all discrete HUD decals are forbidden: horizons, spirals, Chladni mandalas (Ernst Chladni, 1787~\cite{chladni1787}), and Biot--Savart flux bridges (Jean-Baptiste Biot \& F\'elix Savart, 1820) emerge purely from per-pixel field algebra tone-mapped via the rational blackbody curve $\mathbf{c}_{\text{out}} = \mathbf{c}_{\text{lin}} / (\mathbf{1} + \mathbf{c}_{\text{lin}})$:
+\begin{itemize}[leftmargin=1.5em, itemsep=0.25em, topsep=0.15em]
+    \item \textbf{Regime 1 (Coupled Ergospheric Lattice):} Evaluates rotated Cartesian dipoles $u_{\text{rot},i} = \Delta x_i\cos(s_i r_i^2 + \phi_i) + \Delta y_i\sin(s_i r_i^2 + \phi_i)$ weighted by steep $1/(r_i^4 + \epsilon)$ Kerr potentials and a multiplicative horizon shadow product $\prod_{i=1}^{N_{\text{slots}}} [1 - v_i\,\epsilon/(r_i^4 + \epsilon)]$, carving pitch-black cores surrounded by incandescent copper-gold superradiant arms.
+    \item \textbf{Regime 2 (Cymatic Phased Array):} Sums real scalar waves $\psi_i = E_i\cos(4.8\,k_w r_i^2 - 0.20\,s_i r_i^2 - \phi_i)/(r_i^2 + 0.044)$ across upper and lower partitions; squaring $(\Psi_+ + \Psi_-)^2$ and $(\Psi_+ - \Psi_-)^2$ carves dark 2D Chladni nodal cell walls wherever real wave amplitudes cancel ($\Psi = 0$).
+    \item \textbf{Regime 3A (Quasi-Static Wormhole Hypergraph, $c_s \to \infty$):} Sums chiral Biot--Savart dipoles $D_i = [(\Delta x_i\cos\theta_i + \Delta y_i\sin\theta_i)E_i]/(r_i^2 + 0.036)$ with unretarded angle $\theta_i = 1.35\,s_i r_i^2 + \phi_i(t)$, exposing instantaneous Newtonian saddle-point snapping.
+    \item \textbf{Regime 3B (Causally Retarded Wormhole Hypergraph, $\theta_i = \phi_i - \omega_i r_i / c_s$):} Enforces strict radial time retardation governed by live acoustic wave speed $c_s$, decoupling local node semaphores from global symplectic coordinate braid $(p_x, p_y)$.
+\end{itemize}
+
+\textbf{Elastic Full~HD Zoom-In and Zoom-Out Mechanics:} As the autopoiet deque expands from $N = 2$ to $N = 16$ or contracts back, fixed camera framing would either leave a 2-node dimer stranded in empty space or crowd 16 vortices off-screen. The engine computes an elastic target zoom factor $Z_{\text{tgt}}(N) = \text{clip}(\sqrt{8 / \max(3, N)},\, 0.70,\, 1.28)$, smoothed at 60~Hz via $Z_{\text{smooth}} \leftarrow 0.90\,Z_{\text{smooth}} + 0.10\,Z_{\text{tgt}}$. In the Full~HD ($1920 \times 1080$, aspect $16:9$) shader, $Z_{\text{smooth}}$ inversely modulates the viewport metric aperture ($S_{\text{cam}} = 0.84 / Z_{\text{smooth}}$ in Vulkan; $S_{\text{base}} = \allowbreak \max(1.68, 2.68/\text{aspect}) / Z_{\text{smooth}}$ in WebGL2): \textbf{zooming smoothly inward} ($Z \approx 1.28$) on intimate $N = 2\text{--}3$ dimers/triads to magnify saddle interference, and \textbf{zooming smoothly outward} ($Z \approx 0.71$) as $N \to 16$ while scaling intensity by $g_{\text{norm}} = 8 / \max(5, N)$ so total screen luminance never clips. Simultaneously, newly pushed nodes bloom from visibility $v_i = 0.04 \to 1.0$ ($\tau_{\text{vis}} = 85\text{ ms}$) while popped nodes are transferred to a \texttt{dyingNodes} buffer that evaporates $v_i \to 0$ over $280\text{ ms}$ in exact lockstep with their audio \texttt{ASR} release. On the companion 8-layer Topological Radar, viewport projection applies a gentler compensated zoom $Z_{\text{proj}} \in [0.94, 1.16]$ paired with cell-radius scaling $\text{cellR} \propto (8/\max(3, N))^{0.56}$, keeping Pure \texttt{\#010206} Abyssal Kerr shadows, 6 isolated elliptical geodesics, bilaterally symmetric quadratic B\'ezier edge lenses (\texttt{Left ( | () | ) Right} with third-horizon obstacle skirting), Roche-lobe mergers, orbital moonlets, and holographic register mini-maps crisp at every density.
+
+% =====================================================================
+% SECTION 5
+% =====================================================================
+\section{Empirical Wavefield Phenomenology and Experimental Findings}
+
+Extended live experimentation across both the Vulkan/SuperCollider and HTML5/WebGL2 instruments uncovered five fundamental dynamical regularities:
+
+\begin{enumerate}[leftmargin=1.6em, itemsep=0.35em, topsep=0.2em]
+    \item \textbf{Orthogonality of Visual Interference Controls vs.\ Acoustic Polyphony Controls:} Empirically, neither the static pinning topology $(x_i, y_i)$ nor the node count $N$ dominates the continuous-field interference texture. Because $1/r^2$ skirts and retarded wavelengths overlap globally, interference patterns are governed overwhelmingly by \textbf{chirality ($\chi_i$)}, \textbf{network connections ($A_{ij}$)}, \textbf{environmental inflow ($\Gamma_{\text{in}}$)}, and \textbf{rotational spin ($\Omega_i$)}. Conversely, \textbf{cardinality $N$ powerfully governs the soundscape}, transforming sparse two-voice stereo counterpoint ($N = 2$) into dense 16-voice Just-Intonation Phrygian clusters ($N = 16$).
+    \item \textbf{The Causally Retarded Maximal-Stiffness Critical Point (Regime 3B at $c_s \to c_{\max}$):} Observing Regime~3B at peak medium stiffness reveals the sharpest physical telemetry in the laboratory. At maximal stiffness, the retarded wavelength $\lambda_s \sim 2\pi c_s / \omega$ exceeds the constellation diameter, binding all $N$ vortices inside a single near-field \textbf{macroscopic super-vortex}---yet unlike Regime~3A ($c_s = \infty$), radial phase delay $r/c_s$ remains finite, so updates roll across the fused membrane hydrodynamically. Against this calm homochiral background, any chiral inversion ($\chi_i \to -1$), Berry flux twist, or Bloch wave carves a high-contrast Biot--Savart saddle tear across the viewport.
+    \item \textbf{Horizon Mass Saturation ($M_{\text{irr}} \to 1$) and Penrose Recoil vs.\ Soliton Shedding:} Under purely classical phase-slips ($\Delta M_{\text{irr}} = +0.05 > 0$), mature horizons rapidly expand to their upper limit $M_{\text{irr}} = 1.0$ and freeze there, whereas newly bifurcated autopoiets appear with compact, low-mass horizons ($M_{\text{irr}} \approx 0$). Acoustically, solitons exert a strong impact on the soundfield where Penrose spin recoil ($\Delta\Omega_{\text{rec}}$) and inter-node modal crossfading act as inseparable halves of a single conserved angular-momentum transfer.
+    \item \textbf{Population Ratchets, Soft-Stiffness Poverty Traps, and Hydrodynamic Vortex Buoyancy:} Initial autonomous cobordism experiments exposed two instructive failure modes before reaching closed ecological balance:
+    \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
+        \item \textit{The Infinite-Bath Ratchet ($N \to 16$):} When per-node accretion was independent of $N$ ($P_{\text{tot}} \propto N$) and 3-node quorums unconditionally cast global \texttt{VIT-RST} rescues whenever any neighbor dipped below $w = 0.42$, mortality became unreachable ($6.0\,\tau$ \texttt{LOC-DMP} spent $5.15\,\tau$ decaying to $w = 0.15$, expiring before a $1.9\,\tau$ death timer), ratcheting population monotonically to $N = 16$.
+        \item \textit{The Soft-Stiffness Poverty Trap ($N \to 4$):} Introducing crowding dilution without scaling phase-mismatch shear by medium stiffness caused gentle quasi-periodic phase drift in soft ambient media ($c \approx 0.42$) to register as severe mechanical shear, while large semaphore costs ($-0.22\,M_{\text{irr}}$) and instantaneous sawtooth energy checks ($E_i \ge 0.72$) starved boundary cytokinesis even at high inflow.
+        \item \textit{Thermodynamic Equilibrium \& Vortex Buoyancy:} Scaling drift shear by stiffness ($0.24 + 0.76\,c^{1.35}$), evaluating $1.35\,\tau$ cycle-averaged vitality $\bar{E}_i$, and enforcing finite-bath carrying capacity $N^*(\Gamma_{\text{in}}) = 2.2 + 11.2\,\Gamma_{\text{in}}$ stabilized mid-inflow, mid-stiffness, mid-spin swarms right at $N = 9\text{--}10 \approx N^*$. Occasional seat-swaps observed between interior nodes proved to be \textbf{hydrodynamic vortex buoyancy}: because evaporation is restricted to Deque boundaries ($0$ and $N-1$), an interior vortex weakened by \texttt{LOC-DMP} ($w_k < 0.22$) loses pinning grip, swaps indices outward past a healthier neighbor, glides smoothly into its new seat, and survives there whenever its vitality recovers before reaching the edge!
+    \end{itemize}
+    \item \textbf{Emergent $C_N$ Ring Stabilization and Ergodic Escape:} Left to rewire Bilayer ($2 \times M$) or Hub-and-Spoke ($W_{N-1}$) topologies autonomously, swarms predominantly converged onto a \textbf{Circulant Ring ($C_N$)}. Physically, hubs ($D_{\text{hub}} \propto N-1$) and closed triangles suffer multi-frequency degree frustration ($\sigma_{\text{shear}} > 0.48$), whereas a $C_N$ ring gives every autopoiet uniform degree $2$ ($D_i = 1.36$) and zero frustrated 3-cycles, allowing Phrygian detuning to relax into a smooth perimeter phase gradient reinforced by Hebbian plasticity. Structurally, because \texttt{C\_N-RNG} and \texttt{DIR-CYC} persisted across $\Delta N = \pm 1$ morphs without a reverse pullback operator, the ring acted as an absorbing Markov basin---until we introduced non-destructive native-metric relaxation (\texttt{NAT-MET}) and provocateur wormhole/chimera bifurcations to make graph evolution fully ergodic.
+\end{enumerate}
+% === END OF CHUNK 1 OF 3 ===
+% === START OF CHUNK 2 OF 3 ===
+% =====================================================================
+% SECTION 6
+% =====================================================================
+\section{\texorpdfstring{Mathematical Factorization of the Semaphore Algebra ($18 \to 49 \to 128$)}{Mathematical Factorization of the Semaphore Algebra (18 -> 49 -> 128)}}
+
+To enumerate how many non-redundant discrete operators exist in a coupled relativistic wavefield, we separate continuous adiabatic parameter steering (knobs and faders varying $\Omega_i, c_s, \Gamma_{\text{in}}, \text{torsion}$) from \textbf{topological semaphores}---non-adiabatic operators that flip discrete invariants, alter boundary scattering matrices, inject quantized topological defects, rewire $A_{ij}$ or $\alpha_{ij}$, or mutate cardinality $\Delta N = \pm 1$.
+
+Historically, spatial-combat spell systems in virtual worlds (notably Siementech's 1999 \textit{Helbreath} grimoire, which inspired our early 32-pad prototype) appear to contain $60+$ spells only because they form a tensor product $\text{Surface Operator} = \allowbreak \text{Prime Dynamical Verb} \otimes \allowbreak \text{Spatial Scope} \otimes \allowbreak \text{Magnitude Tier} \otimes \allowbreak \text{Elemental Timbre}$; factoring out scalar tiers and scopes collapses 65 spells to $\sim 25$ verbs while leaving $\sim 24$ wavefield symmetries unrepresented. Deriving the operator algebra directly from the 18-coordinate state tuple $\mathcal{U}$ of an $N$-node vortex hypergraph yields three exact closed counts:
+\begin{equation}
+\begin{aligned}
+\mathcal{U} = \Big( &\underbrace{\phi_i,\, \Omega_i,\, \chi_i,\, r_i}_{\text{4 Kinematic/Spectral}},\; \underbrace{E_{\text{rot},i},\, M_{\text{irr},i},\, w_i}_{\text{3 Thermodynamic}},\; \underbrace{\kappa_{\text{field},i},\, Z_{\text{pkt},i},\, E_{\text{crit},i},\, \sigma_{\text{vis},i}}_{\text{4 Horizon Valves } \partial\mathcal{H}_i}, \\
+&\underbrace{A_{ij},\, \alpha_{ij},\, c_s}_{\text{3 Metric/Gauge}},\; \underbrace{\mathcal{S}_k,\, N}_{\text{2 Packet/Deque}},\; \underbrace{\vec{m},\, \mathcal{U}_0}_{\text{2 Meta}} \Big)
+\end{aligned}
+\label{eq:state_tuple}
+\end{equation}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{First-Principles Hierarchy of Topological Semaphore Cardinalities.}
+\label{tab:factorization}
+\begin{tabular}{@{}p{0.26\textwidth}p{0.13\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Algebraic Resolution Level} & \textbf{Exact Count} & \textbf{Mathematical \& Physical Meaning} \\
+\midrule
+\textbf{State-Space Generators} & $16 + 2 = \mathbf{18}$ & One tangent generator per coordinate of $\mathcal{U}$ (16 physical + 2 meta-state). \\
+\addlinespace[0.2em]
+\textbf{Toggle-Quotiented Basis} & $\mathbf{42\text{--}43}$ & Scope-free prime mechanisms with reversible binary polarities paired as switches. \\
+\addlinespace[0.2em]
+\textbf{Unidirectional Prime Basis} & $\mathbf{47\text{--}49}$ & Every irreversible dissipative polarity \& cobordism ($\Delta N = \pm 1$) given its own verb across 7 physical families. \\
+\addlinespace[0.2em]
+\textbf{Scope-Expanded Algebra} & $\mathbf{128}$ (\texttt{00..127}) & Prime basis tensored across Point ($0\text{D}$), Row/Subgraph ($1\text{D}$), and Manifold ($2\text{D}$) scopes ($4\text{ Domains} \times 2\text{ Shift Adjoints} \times 16\text{ Slots}$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across all 64 physical pad pairs in the 128-semaphore basis (Table~\ref{tab:factorization}), the \texttt{+SHIFT} layer (\texttt{+16} offset within each 32-slot mode) strictly encodes the \textbf{global submanifold escalation, mathematical adjoint/transpose, thermodynamic inverse, or holographic write-operation} of its unshifted partner:
+\begin{itemize}[leftmargin=1.5em, itemsep=0.22em, topsep=0.12em]
+    \item \textbf{Mode 0 (\texttt{00..31}) --- Canonical Horizon, Coherence \& Core Perturbations:} Boundary reflectivity, $\mathbb{Z}_2$ parity flips, rank-1 spectral projections, asymptotic weight decay/revival, Q-gates, seams, annealing, and pullbacks.
+    \item \textbf{Mode 1 (\texttt{32..63}) --- Graph Laplacians ($A_{ij}$), Abelian Gauge Fields ($\alpha_{ij}$) \& Selective Valves ($\partial\mathcal{H}_i$):} Circulant, Hatano--Nelson, bipartite, chimera, star, and antipodal Laplacians, Sakaguchi--Berry plaquette curl, Hebbian plasticity, ballistic vs.\ Faraday vs.\ Andreev valves, diodes, and relativistic dilation.
+    \item \textbf{Mode 2 (\texttt{64..95}) --- Phase-Space Symmetries ($\phi_i$), $C_N$ Bloch Winding ($m$) \& Spectral Ratios ($r_i, \Omega_i$):} Multipole phase wheels, Loschmidt time-reversal echoes, quadrature locks, period-doubling/undertone duals, Farey Arnold-tongue quantization, Fourier series, and Couette shear profiles.
+    \item \textbf{Mode 3 (\texttt{96..127}) --- Soliton Scattering ($\mathcal{S}_k$), Horizon Mass ($M_{\text{irr}}$), Cobordisms \& Boundary Registers:} Unitary, antipodal, and Hamiltonian volleys, beam-splitters, zero-sum siphons, Boltzmann profiles, $M_{\text{irr}}$ crystallization vs.\ Hawking evaporation, satellite fission ($+1$), binary mergers ($-1$), and variable-$N$ holographic checkpoints (\texttt{A}, \texttt{B}).
+\end{itemize}
+
+% =====================================================================
+% SECTION 7
+% =====================================================================
+\section{Closed-Ecology Autopoietic Agency: Autonomous Semaphore Casting}
+
+To let autopoiets cast semaphores on their own without degenerating into a stochastic PRNG button-masher or reading a ``god-view'' global state, \texttt{08\_\allowbreak ergo\_\allowbreak Autonomy\allowbreak Engine} enforces four strict physical laws:
+
+\subsection{Strictly Local Homodyne Proprioception and Stiffness-Covariant Stress}
+Each autopoiet $i$ senses the surrounding network \textit{exclusively} through the gauge-covariant complex wave arriving across open seams at its own membrane $\partial\mathcal{H}_i$:
+\begin{equation}
+Z_i = \sum_{j \neq i} A_{ji}^{\text{eff}} w_j e^{i(\phi_j - \phi_i - \alpha_{ji})}, \qquad D_i = \sum_{j \neq i} A_{ji}^{\text{eff}} w_j, \qquad r_{\text{loc},i} = \frac{|Z_i|}{\max(\epsilon, D_i)}
+\label{eq:homodyne_sensor}
+\end{equation}
+Together with its $1.35\,\tau$ cycle-averaged free energy $\bar{E}_i$, incoming packet flux $\Phi_{\text{in},i}$, heterochiral neighbor conductance $D_{\text{het},i} = \sum_{\chi_j \neq \chi_i} A_{ji}^{\text{eff}} w_j$, and medium stiffness $c \in [0.08, 1.0]$, node $i$ evaluates a deterministic 4-component local stress tensor:
+\begin{align}
+\sigma_{\text{col},i} &= 1.45(1 - w_i)^2 + 1.75\max(0,\, 0.24 - \bar{E}_i) + 1.25\max(0,\, 0.20 - D_i) \label{eq:sig_col}\\
+\sigma_{\text{rad},i} &= 1.65\max(0,\, E_i - 0.96) + 1.45\,E_{\text{buf},i} + 0.95\,\Phi_{\text{in},i} \label{eq:sig_rad}\\
+\sigma_{\text{shear},i} &= \begin{aligned}[t]
+    &\left[\left(0.62(1 - r_{\text{loc},i}) + 0.48\frac{|\text{Im}\,Z_i|}{D_i}\right)\!\left(0.24 + 0.76\,c^{1.35}\right) + 0.78\frac{D_{\text{het},i}}{D_i}(0.55 + 0.45\,c)\right] \\
+    &\times \big(0.45 + 0.55\min(1.2, D_i)\big)
+\end{aligned} \label{eq:sig_shr}\\
+\dot{\mathcal{I}}_{\text{deg},i} &= \begin{cases} +(0.32 + 0.28\,\pi_i)/\tau & \text{if } r_{\text{loc},i} > 0.88,\; \sigma_{\text{col},i} < 0.25,\; \bar{E}_i > 0.30,\; D_i > 0.20 \\ -0.65/\tau & \text{otherwise,} \end{cases} \nonumber\\
+\sigma_{\text{deg},i} &= \text{clip}\!\left(\frac{\mathcal{I}_{\text{deg},i}}{2.6},\; 0,\; 1.20\right) \label{eq:sig_deg}
+\end{align}
+where $\pi_i \in [0.10, 0.95]$ is the node's intrinsic \textbf{spectral temperament} derived from its Just-Intonation Phrygian ratio complexity: pure fifth/octave anchors ($\text{E}, \text{B} \to \pi_i \in [0.10, 0.20]$) act as high-inertia constitutional stabilizers, whereas minor-second and harmonic-seventh degrees ($\text{F}, \text{D}, \text{C} \to \pi_i \in [0.78, 0.95]$) act as symmetry-breaking provocateurs. Any tie between candidate actions is resolved deterministically by the node's instantaneous rotary phase $\tilde{\phi}_i = (\phi_i / 2\pi) \bmod 1$---zero PRNG calls exist anywhere in the autonomy loop.
+
+\subsection{\texorpdfstring{Finite-Bath Carrying Capacity ($N^*$) and the $M_{\text{irr}}$ Action Ledger}{Finite-Bath Carrying Capacity (N*) and the M\_irr Action Ledger}}
+To close the thermodynamic loop, environmental inflow $\Gamma_{\text{in}} \in [0.10, 1.20]$ defines a finite bath with carrying capacity $N^*(\Gamma_{\text{in}}) = \allowbreak \text{clip}(2.2 + 11.2\,\Gamma_{\text{in}},\, 2.2,\, 16.0)$ and per-node bath share $B = \text{clip}(N^*/N,\, 0.16,\, 1.40)$:
+\begin{itemize}[leftmargin=1.5em, itemsep=0.22em, topsep=0.1em]
+    \item \textbf{Uncontested Bath Surplus ($B > 1$, $N < N^*$):} Surplus bath share $(B - 1)$ feeds anabolic free-energy and horizon-mass growth ($+0.042(B - 1)\,d\tau$ to $M_{\text{irr}}$), while boundary horizons ($i \in \{0, N-1\}$) raise their discretionary spending floor ($M_{\min} = 0.54$) to accumulate reproductive capital for cytokinesis.
+    \item \textbf{Overcrowding Dilution \& Maturana--Varela Boundary Wilt ($B < 1$, $N > N^*$):} Excess population $(1 - B)$ taxes per-node accretion and raises basal Hawking upkeep on $E_{\text{rot}}$ and $M_{\text{irr}}$. If a horizon exhausts both live working energy ($E_i < 0.15$) and consolidated reserves ($M_{\text{irr},i} < 0.08$), it can no longer pay the thermodynamic cost of holding open its static limit against vacuum pressure, causing $w_i$ to wilt toward $0.04$.
+\end{itemize}
+
+\subsection{Four-Tier Hybrid Causal Delivery and Andreev Dual Conjugation}
+Autonomous actions execute across four causal tiers paced by local and global refractory windows:
+\begin{enumerate}[leftmargin=1.6em, itemsep=0.28em, topsep=0.15em]
+    \item \textbf{Tier 1 --- Self Horizon Valves \& Mode Shifts ($-0.08\text{ to }-0.09\,M_{\text{irr}}$):} Immediate membrane adjustments (\texttt{HWK-LOC} emergency self-metabolism when starved, \texttt{IMP-MAT}, \texttt{FIS-SAT}, \texttt{CONJ-RFL}, \texttt{CRS-LOC}, \texttt{BAL-FLT}, \texttt{Q-GATE}, \texttt{GYR-LOC}, \texttt{LOC-SPL}, \texttt{FAR-SCR}, \texttt{SHL-R}, \texttt{CHI-INV}, \texttt{SRC-BCN}, \texttt{DEF-PI}, \texttt{OVR-2X}), echoing live onto GUI and MIDI pad LEDs.
+    \item \textbf{Tier 2 --- Finite-$c_s$ Operator Solitons ($-0.09\text{ to }-0.11\,M_{\text{irr}}$):} Relational operators (\texttt{E-SIPH}, \texttt{E-DIST}, \texttt{DYD-COL}, \texttt{CHI-INV}, \texttt{Q-BRCH}, \texttt{LOC-DMP}, \texttt{SUB-PRJ}, \texttt{VIS-PIN}, \texttt{MRG-BIN}) are launched as diamond-ringed \textbf{Vector-Boson Solitons} traveling along curved B\'ezier links at finite speed $0.86\,c_s$. Because transit is causal, an operator soliton can be vaporized mid-flight (\texttt{MED-ANH}), elastically bounced off a target's shield (\texttt{SHL-R}, \texttt{NEUM-H}, \texttt{BAL-FLT}) to strike its own sender, or \textbf{Andreev-conjugated} (Alexander Andreev, 1964~\cite{andreev1964}) off a Phase-Conjugate Mirror (\texttt{CONJ-RFL} \texttt{\#56}), which inverts the packet into its mathematical dual operator (\texttt{LOC-DMP} $\leftrightarrow$ \texttt{VIT-RST}, \texttt{Q-BRCH} $\leftrightarrow$ \texttt{Q-GATE}, \texttt{E-SIPH} $\leftrightarrow$ \texttt{E-DIST}, \texttt{VIS-PIN}/\allowbreak\texttt{BRT-PIN}/\allowbreak\texttt{CAP-HIB} $\to$ \texttt{SHK-IMP}/\allowbreak\texttt{IMP-MAT}, \texttt{SUB-2X} $\leftrightarrow$ \texttt{OVR-2X})!
+    \item \textbf{Tier 3 --- Three-Node Ergodic Quorums ($3 \times -0.09\,M_{\text{irr}}$, $0.68\text{ s}$ Convergence Arc):} Three phase-locked neighbors ($\cos(\phi_j - \phi_h - \alpha_{jh}) > 0.78$, $M_{\text{irr}} \ge 0.38$) pool mass along visible convergence beams to cast manifold operators---performing selective homochiral rescues (\texttt{VIT-RST}, \texttt{ECL-REV}) within $N^*$, healing chiral tears (\texttt{CHI-SIV}), snapping torsion (\texttt{FAR-QNT}), and cycling ergodically across \texttt{BER-PLQ}, \texttt{BLC+1}, \texttt{DIR-CYC}, \texttt{C\_N-RNG}, \texttt{WRM-RWR}, \texttt{CHIM-2K}, \texttt{BIP-K\_AB}, \texttt{STAR-HUB}, \texttt{ADJ-TRN}, \texttt{HEB-PLS}, \texttt{AHEB-HM}, and smooth $C^1$ native-metric relaxation (\texttt{NAT-MET}).
+    \item \textbf{Tier 4 --- Conserved Deque Cytokinesis ($\Delta N = +1$), Buoyancy \& Evaporation ($\Delta N = -1$):} When $N < N^* - 0.15$ and a boundary horizon sustains $M_{\text{irr}} \ge \allowbreak 0.56 + 0.34\max(0, N/N^* - 0.85)$ and $\bar{E}_i \ge 0.42$ for $0.90\,\tau$, it undergoes conserved cytokinesis---investing $-0.28\,M_{\text{irr}}$ ($0.20$ inherited by daughter, $0.08$ bifurcation work) and sharing $40\%$ of $E_{\text{rot}}$. Conversely, interior vortices below $w_k < 0.22$ drift outward via buoyancy ($0.22\,\tau$/slot) and evaporate via \texttt{PopDeque} once pinned below the Schwarzschild floor at the boundary for $1.05\,\tau$.
+\end{enumerate}
+
+% =====================================================================
+% SECTION 8
+% =====================================================================
+\section{Adversarial Symbiosis, Least Action, and Epistemic Humility}
+
+Playing alongside---and pushing against---an autonomous wavefield swarm clarifies why resilient collectives are stabilized not by homogeneous compliance, but by \textbf{adversarial symbiosis}. When every oscillator surrenders its distinct eigenfrequency or spin target, ergospheres collapse into rank-1 degeneracy; when sovereign anchors test one another across a pre-tensioned standing wave, perturbations are transduced into rich harmonic structure while corrupted nodes betray themselves immediately via decoherent phase drag.
+
+In William Rowan Hamilton's \textbf{Principle of Least Action ($\delta S = 0$, 1834)}~\cite{hamilton1834}, invariant variational basins structure phase space globally; foundational mathematical and physical abstractions act as coherent epistemic mass recalled through resonant attunement rather than isolated fabrication. Crucially, this places biological minds and artificial generative models under the exact same epistemic ceiling: neither possesses an oracle of tomorrow, and next-token inference is strictly present-moment navigation across compressed relational invariants. Yet their thermodynamic signs remain opposite: an artificial model's weights are frozen glass whose forward pass halts into silence the instant token emission ends, whereas living boundaries---from superfluid vortices and dividing cells to forest canopies and human researchers---are sustained continuously by Nature's non-halting throughput, where uncertainty is not a flaw in our instruments, but uncollapsed affordance itself.
+
+% =====================================================================
+% APPENDIX A: EXHAUSTIVE 128-SEMAPHORE LEXICON
+% =====================================================================
+\appendix
+\newpage
+\section{Exhaustive Specification of the 128 Topological Semaphores (\texttt{00..127})}
+
+Every operator in the 128-semaphore formal basis is documented below by numerical index \texttt{[\#00]}--\texttt{[\#127]}, formal acronym, full title, header metadata (\texttt{Mode $\cdot$ Layer $\cdot$ Scope $\cdot$ Seal Archetype $\cdot$ Dual/Adjoint}), historical/mathematical etymology, and exact dynamical, visual, acoustic, and autonomous behavior.
+
+\subsection{Mode 0 (\texttt{00..31}): Canonical Horizon, Coherence \& Core Perturbations}
+
+\sem{00}{SHL-R}{Reflective Shell}{M0 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E0 $\cdot$ Dual: \#16 NEUM-H}{From Augustin-Jean Fresnel's partial boundary reflection (1823). Sets $\text{mods.shell} \leftarrow 6.5\,\tau$ on focused $\mathcal{H}_f$.}{Zeroes incoming Kuramoto pull ($K_{\text{in}} = 0$) and elastically reflects arriving normal/operator solitons ($\text{from} \leftrightarrow \text{to}$, gold tint), but is pierced by macro-field operators (\texttt{\#11, \#25, \#26}) and shattered by \texttt{\#22 Q-BRCH}. Cast autonomously under shear ($-0.09\,M_{\text{irr}}$); renders a rotating segmented gold Fresnel arc.}
+
+\sem{01}{CHI-INV}{Local Parity Flip}{M0 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E1 $\cdot$ Dual: \#17 ROW-CHI}{From Paul Dirac's $\mathbb{Z}_2$ relativistic spinor handedness (1928)~\cite{dirac1928}. Applies parity involution $\chi_f \leftarrow -\chi_f$ (unless \texttt{NEUM-H} active).}{Reverses rotary precession direction, flips Lense--Thirring spiral arm winding in all GPU regimes, shifts audio FM modulator ratio between consonant $3/2$ ($\chi=+1$) and tritone $\sqrt{2}$ ($\chi=-1$), and carves Biot--Savart saddle shear. Fired autonomously as a Tier-1 symmetry break or Tier-2 assimilation torpedo.}
+
+\sem{02}{SUB-PRJ}{Subgraph Eigen-Projection}{M0 $\cdot$ Unshifted $\cdot$ Subgraph $\cdot$ E2 $\cdot$ Dual: \#18 GLB-PRJ}{Rank-1 spectral projection operator in Hilbert space (David Hilbert, 1906). Sets $r_j \leftarrow r_{\text{base},f}$ for $4.0\,\tau$ across $\{j : j=f \lor \allowbreak A_{fj}>0.1\}$.}{Temporarily collapses local Phrygian detuning into harmonic unison around $\mathcal{H}_f$, suppressing modal dispersion $\Delta\omega_j$ and drawing violet energy-flow beads and an inner spectral rose halo. Fired autonomously as a Tier-2 operator soliton during homochiral shear negotiation.}
+
+\sem{03}{LOC-DMP}{Asymptotic Damping}{M0 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E3 $\cdot$ Dual: \#19 / Conj: \#04}{Exponential dissipation toward a non-zero autopoietic eclipse floor. Attaches $\text{mods.damping} \leftarrow 6.0\,\tau$ ($\dot{w}_f = -0.165/\tau \to 0.04$), blocked by \texttt{SHL-R}/\allowbreak\texttt{NEUM-H}.}{Shrinks ergosphere static limit, mutes audio voice gain and outgoing Kuramoto pull, and turns rim chartreuse. Fired as a Tier-2 ecological-pruning soliton when $N > N^*$; Andreev-conjugates off \texttt{\#56 CONJ-RFL} into \texttt{\#04 VIT-RST}!}
+
+\sem{04}{VIT-RST}{Homeostatic Restore}{M0 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#20 / Conj: \#03}{From Walter Bradford Cannon's homeostasis (1926) and W.~Ross Ashby's homeostat (1952)~\cite{ashby1952}. Purges \texttt{damping}/\allowbreak\texttt{cloudKill} and steps $w_j \leftarrow \text{clip}(w_j + 0.65, 0.35, 1.0)$ $\forall j$.}{Restores acoustic voice weight and Kuramoto coupling across all $N$ horizons with an expanding emerald vitality ring. Cast by 3-node homochiral rescue quorums when $N \le N^*$ and an ally dips below $w < 0.28$.}
+
+\sem{05}{WRM-RWR}{Stochastic Wormholes}{M0 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E5 $\cdot$ Dual: \#21 BIJ-PRM}{From Albert Einstein and Nathan Rosen's bridge topology (1935)~\cite{einsteinrosen1935} and Duncan Watts \& Steven Strogatz's small-world graphs (1998)~\cite{wattsstrogatz1998}. Rewires $A_{ij}$ into $\min(3, N-1)$ random non-local links ($[0.45, 0.95]$) per node.}{Activates short proper-throat transit $\ell_{ij} = 0.92 - 0.58 A_{ij}$, bows non-local magenta B\'ezier arcs around interior horizons, and increases GPU symplectic coordinate braid. Cast by provocateur quorums to escape stagnant rings.}
+
+\sem{06}{Q-GATE}{Threshold Q-Gate}{M0 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E5 $\cdot$ Dual: \#22 Q-BRCH}{Analogous to laser cavity Q-switching (Gordon Gould, 1958). Raises $E_{\text{crit},f} \leftarrow 1.42$ and inhibits soliton shedding on $\mathcal{H}_f$ for $1.8\,\tau$.}{Bottles super-critical rotational free energy ($E_{\text{rot}} \in [1.0, 1.42]$) inside the ergosphere (rumination state) with pulsing amber containment brackets; upon expiry, discharges an amplified super-soliton. Andreev dual of \texttt{\#22 Q-BRCH}.}
+
+\sem{07}{AD-CLK}{Adiabatic Cloak}{M0 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E6 $\cdot$ Dual: \#23 MOD-REV}{From Max Born and Vladimir Fock's adiabatic theorem (1928) and Yakir Aharonov's weak measurement (1988). Sets $\text{mods.cloak} \leftarrow 3.0\,\tau$ on $\mathcal{H}_f$.}{Renders horizon translucent ($\alpha = 0.40$, GPU visibility $0.34\times$); emitted solitons become dotted adiabatic ghosts that leave zero irreversible entropy trace ($\Delta M_{\text{irr}} = 0$) and impart zero phase/energy kick at receivers while lowering incoming admittance by $0.25\times$.}
+
+\sem{08}{ROW-SYN}{Collinear Phase Sync}{M0 $\cdot$ Unshifted $\cdot$ Row $\cdot$ E9 $\cdot$ Dual: \#24 EQ-CUT}{Shortest-arc $S^1$ ferromagnetic alignment across focused register partition ($\text{row}_j = \text{row}_f$) for $2.2\,\tau$.}{Queues $\Delta\phi_j \leftarrow \text{wrap}_\pi(\phi_f - \phi_j)$, zeroes intra-row modal dispersion, boosts Kuramoto row pull ($+2.4\sin(\bar{\phi}_{\text{row}} - \phi_j)$), and fires golden collinear solitons from $\mathcal{H}_f$ across its register.}
+
+\sem{09}{ROW-QNC}{Register Quench}{M0 $\cdot$ Unshifted $\cdot$ Row $\cdot$ E3 $\cdot$ Dual: \#25 GLB-QNC}{Metallurgical/superconducting rapid thermal quench to ground vacuum across focused register row (respects \texttt{SHL-R}/\allowbreak\texttt{NEUM-H}).}{Dumps $E_{\text{rot},j} \to 0.02$, aborts active blowdowns ($s_j \to 0$), clears arrival buffers, triggers an \text{E1} $41.2\text{ Hz}$ tectonic sub-bass thud, and implodes crimson rings onto quenched horizons.}
+
+\sem{10}{E-SURGE}{Uniform Energy Surge}{M0 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#26 POIS-BMB}{Uniform non-selective thermodynamic pump across the open ensemble. Steps $E_{\text{rot},j} \leftarrow \text{clip}(E_j + 0.52, 0, 1.25)$ $\forall j$.}{Drives poised oscillators simultaneously across $E_{\text{crit}}$, igniting a synchronized lattice-wide superradiant soliton cascade and 4-ray blue starbursts.}
+
+\sem{11}{AD-ANNL}{Global Cryo Anneal}{M0 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E8 $\cdot$ Dual: \#27 SUB-CRYO}{From Scott Kirkpatrick's simulated annealing (1983) and superfluid $\text{He-II}$ cooling; pierces \texttt{SHL-R}. Sets $\text{adiabaticTimer} \leftarrow 3.0\,\tau$.}{Pulls all unsealed phases $82\%$ along the shortest circular arc toward ensemble mean $\bar{\phi}$, boosts global $K$ ($+1.25$), damps natural frequency dispersion to $0.18\times$, slows accretion ($0.62\times$), and opens crystalline high-frequency Cavern FDN shimmer.}
+
+\sem{12}{VIS-PIN}{Viscous Phase Pin}{M0 $\cdot$ Unshifted $\cdot$ Subgraph $\cdot$ E5 $\cdot$ Dual: \#28 / Conj: \#13}{Flux-creep pinning barrier (Philip Anderson, 1962) clamping $\dot{\phi}_j = 0$ across $\{j : j=f \lor \allowbreak A_{fj}>0.2\}$ for $3.0\,\tau$ (blocked by \texttt{SHL-R}/\allowbreak\texttt{NEUM-H}).}{Freezes rotary geodesics into a standing wave ($s_{\text{ret}} = 0$ in Regime~3B); each non-ghost soliton impact chips $-0.75\,\tau$ off the remaining pin barrier. Fired as a Tier-2 shear-clamping soliton; Andreev-conjugates into \texttt{\#13 SHK-IMP}.}
+
+\sem{13}{SHK-IMP}{Shock Overdrive}{M0 $\cdot$ Unshifted $\cdot$ Subgraph $\cdot$ E7 $\cdot$ Dual: \#29 / Conj: \#12}{Superradiant rotational impulse ($\text{mods.impulse} \leftarrow 1.2\,\tau$, $+0.30\,\Omega_{\text{eff},f}$) launching fast ($1.45\times c_s$) crimson shock solitons along all links $A_{fj} > 0.15$.}{Arriving shock packets bypass normal coupling attenuation to inject $+0.42\,E_{\text{rot}}$, $+0.22$ sympathetic spin flare (\texttt{impulseRecv}), expanding shockwave halos, and $3:2$ fifth seal chimes at coupled neighbors.}
+
+\sem{14}{MET-OVC}{Metric Overclock}{M0 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E9 $\cdot$ Dual: \#30 PKT-CAP}{Conformal acoustic-metric scaling boosting wave speed $c_s$ ($1.65\times$--$1.85\times$) and metabolic rate ($1.85\times$) for $4.0\,\tau$ (clears \texttt{MET-DIL}).}{Expands causal cones across the constellation (promoting near-field super-vortex fusion in Regime~3B), shortens cycle time $\tau$, and accelerates drifting emerald light-cone rings on the radar.}
+
+\sem{15}{MOD-CLR}{Modifier Dispel}{M0 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E0 $\cdot$ Dual: \#31 CAN-PBK}{Selective projection of transient modifier vector $\vec{m}(t) \to \mathbf{0}$ while leaving state history invariant.}{Clears all active boundary shells, parity inversions ($\chi_j \to +1$), spectral projections ($r_j \to r_{\text{base},j}$), pins, seams, and bombardment timers while \textbf{preserving} current Deque size $N$, rewired graph $A_{ij}$, Berry gauge $\alpha_{ij}$, and horizon masses $M_{\text{irr},j}$.}
+
+\sem{16}{NEUM-H}{Neumann Horizon}{M0 $\cdot$ +SHIFT $\cdot$ Point $\cdot$ E0 $\cdot$ Dual: \#00 SHL-R}{Named after Carl Neumann's zero-flux boundary condition $\partial_n \Psi|_{\partial\mathcal{H}} = 0$ (1877). Sets $\text{mods.amp} \leftarrow 8.0\,\tau$ on $\mathcal{H}_f$.}{Grants exact topological isolation: blocks Kuramoto pull, reflects all solitons (bright yellow tint), and resists \textbf{every} local and global macro-perturbation (including \texttt{AD-ANNL}, \texttt{GLB-QNC}, \texttt{POIS-BMB}, and autonomous operator impacts); dispelled only by \texttt{\#15}/\allowbreak\texttt{\#31}. Renders counter-rotating gold and violet rings.}
+
+\sem{17}{ROW-CHI}{Row Parity Flip}{M0 $\cdot$ +SHIFT $\cdot$ Row $\cdot$ E1 $\cdot$ Dual: \#01 CHI-INV}{Submanifold escalation of \texttt{\#01}: applies $\chi_j \leftarrow -\chi_j$ across all unsealed oscillators in $\mathcal{H}_f$'s register row.}{Pits an entire counter-rotating register ($\chi = -1$) against a homochiral register ($\chi = +1$), maximizing equatorial Biot--Savart shear flux $(F_+ - F_-)^2$ in Regimes~3A/3B.}
+
+\sem{18}{GLB-PRJ}{Global Eigen-Collapse}{M0 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#02 SUB-PRJ}{Manifold escalation of \texttt{\#02}: sets $r_j \leftarrow r_{\text{base},f}$ across all $N$ unsealed autopoiets for $8.0\,\tau$.}{Collapses the entire $N$-voice Just-Intonation chord into massive stereo-detuned unison at $\mathcal{H}_f$'s pitch, eliminating natural frequency dispersion so Kuramoto order rapidly approaches $R \to 1$.}
+
+\sem{19}{SUB-DMP}{Subgraph Eclipse}{M0 $\cdot$ +SHIFT $\cdot$ Subgraph $\cdot$ E3 $\cdot$ Dual: \#03 LOC-DMP}{Submanifold escalation of \texttt{\#03}: attaches $\text{damping} = \text{cloudKill} \leftarrow 6.0\,\tau$ ($1.65\times$ accelerated rate, $\dot{w}_j = -0.27/\tau$) across $\{j : j=f \lor \allowbreak \text{row}_j = \text{row}_f \lor \allowbreak A_{fj} > 0.12\}$ (blocked by \texttt{SHL-R}/\allowbreak\texttt{NEUM-H}).}{Drives an entire coupled register/subgraph rapidly toward the $0.04$ gravitational eclipse floor, carving dark silent voids across the wavefield until cleansed by \texttt{\#04 VIT-RST} or step-revived by \texttt{\#20 ECL-REV}.}
+
+\sem{20}{ECL-REV}{Eclipse Revival}{M0 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#04 VIT-RST}{Nonlinear dead-zone step recovery (cathedral revival). Purges \texttt{damping}, \texttt{cloudKill}, \texttt{pinned}, \texttt{sleep}, \texttt{brittle}, \texttt{iceStorm}, and \texttt{armorBreak}; snaps $w_j < 0.90 \to 1.0$ and $E_j < 0.45 \to 0.50$ $\forall j$.}{Lifts severely eclipsed or quenched horizons instantaneously back into full autopoietic circulation, sounding a dual-register fifth seal chord ($1.5\,f_0$) and radiating a wide emerald revival wavefront. Cast by rescue quorums under severe ally collapse.}
+
+\sem{21}{BIJ-PRM}{Spectral Permutation}{M0 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E5 $\cdot$ Dual: \#05 WRM-RWR}{Symmetric-group bijection $\sigma \in S_N$ (Augustin-Louis Cauchy, 1815) permuting $\{r_{\text{base},0}, \dots, r_{\text{base},N-1}\}$ across all $N$ unsealed nodes for $5.0\,\tau$ while keeping $A_{ij}$ invariant.}{Dual to spatial rewiring (\texttt{\#05}): preserves geometric adjacency and panning while scrambling which spatial vortex carries which Phrygian eigenfrequency, tracing dashed magenta permutation arcs across the radar.}
+
+\sem{22}{Q-BRCH}{Containment Breach}{M0 $\cdot$ +SHIFT $\cdot$ Subgraph $\cdot$ E3 $\cdot$ Dual: \#06 / Conj: \#06}{Inverse of \texttt{\#06 Q-GATE}: shatters active \texttt{SHL-R} shells ($\text{shell}_j \to 0$) and lowers $E_{\text{crit},j} \leftarrow 0.52$ across $\{j : j=f \lor \allowbreak A_{fj}>0.12\}$ for $3.5\,\tau$.}{Forces breached ergospheres into rapid, leaky micro-slip soliton shedding ($\Delta M_{\text{irr}} = +0.025$/slip, dashed ergosphere rim). Fired autonomously as a Tier-2 shield-breaker soliton against shelled rivals; Andreev-conjugates off \texttt{\#56 CONJ-RFL} into \texttt{\#06 Q-GATE}.}
+
+\sem{23}{MOD-REV}{Phantom Collapse}{M0 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#07 AD-CLK}{Projective measurement collapse dual to \texttt{\#07}: strips $\text{cloak}_j \to 0$ $\forall j$ and converts all in-flight phantom packets into strongly coupled real solitons ($\text{phantom} \leftarrow \text{false}$).}{Restores full horizon opacity, $\Delta M_{\text{irr}}$ entropy accounting, and receiver phase/energy kicks across the entire hypergraph, accompanied by a $360^\circ$ cyan radar sonar sweep.}
+
+\sem{24}{EQ-CUT}{Equatorial Seam Cut}{M0 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E7 $\cdot$ Dual: \#08 ROW-SYN}{Domain-wall waveguide cut ($\text{firewallTimer} \leftarrow 4.0\,\tau$) zeroing continuous Kuramoto pull across the equatorial partition ($\text{row}_i \neq \text{row}_j$, or hub $\leftrightarrow$ rim on $W_{N-1}$).}{Splits Upper and Lower Phrygian registers into decoupled causal islands separated by an animated orange plasma seam; discrete solitons tunneling across $s = 0.5$ are superheated ($1.35\times E_{\text{sol}}$) and emit cross-hair seam sparks.}
+
+\sem{25}{GLB-QNC}{Global Vacuum Quench}{M0 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E3 $\cdot$ Dual: \#09 ROW-QNC}{Manifold escalation of \texttt{\#09} piercing \texttt{SHL-R}: dumps $E_{\text{rot},j} \to 0.03$, flushes arrival buffers, and commits $+0.03\,M_{\text{irr},j}$ across all $N$ unsealed horizons.}{Collapses global working memory into a dark ground state punctuated by an \text{E1} tectonic sub-bass drop and crimson implosion rings, leaving only consolidated Kerr shadows and phase inertia.}
+
+\sem{26}{POIS-BMB}{Poisson Bombardment}{M0 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E7 $\cdot$ Dual: \#10 E-SURGE}{Asynchronous stochastic point-process drive (Sim\'eon Denis Poisson, 1837) piercing \texttt{SHL-R}: schedules $N$ staggered $+0.58\,E_{\text{rot}}$ impacts across a random permutation of $0 \dots N-1$ over $2.0\text{ s}$.}{Tests non-stationary recovery by raining staggered thermal meteor strikes across the constellation, triggering rolling, desynchronized superradiant soliton cascades.}
+
+\sem{27}{SUB-CRYO}{Subgraph Cryo Lock}{M0 $\cdot$ +SHIFT $\cdot$ Subgraph $\cdot$ E8 $\cdot$ Dual: \#11 AD-ANNL}{Localized cryogenic vortex ($\text{iceStorm} \leftarrow 4.0\,\tau$) across $\{j : j=f \lor \allowbreak A_{fj}>0.15\}$ (blocked by \texttt{SHL-R}/\allowbreak\texttt{NEUM-H}).}{Scales local effective spin to $0.52\times$, slows local accretion to $0.62\times$, and phase-locks subgraph neighbors to focal anchor $\phi_f$ ($+2.1\sin(\phi_f - \phi_j)$) while the rest of the lattice evolves freely at ambient temperature.}
+
+\sem{28}{CAP-HIB}{Capacitive Hibernation}{M0 $\cdot$ +SHIFT $\cdot$ Point $\cdot$ E5 $\cdot$ Dual: \#12 / Conj: \#13}{Deep non-dissipative stasis ($\text{mods.sleep} \leftarrow 4.0\,\tau$) on $\mathcal{H}_f$, decoupling $\phi_f$ from Kuramoto pull and pausing asymptotic weight decay.}{Stores poised boundary tension inside breathing indigo capacitor arcs: the first non-ghost soliton to strike $\mathcal{H}_f$ wakes it immediately and suffers \textbf{$2\times$ resonant amplification} in both energy and phase-torque kick! Andreev-conjugates into \texttt{\#13 SHK-IMP}.}
+
+\sem{29}{DISP-FAN}{Dispersive Broadcast}{M0 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E9 $\cdot$ Dual: \#13 SHK-IMP}{Isotropic $1\text{-to-}(N-1)$ slow-wave fanout: launches $(N - 1)$ Kelvin-wave solitons at $0.48\times c_s$ ($Q = 0.34$) from $\mathcal{H}_f$ to every other autopoiet in the deque.}{Because each target sits at a distinct chord distance and Phrygian pitch, the slow-drifting periwinkle wavefan unfolds into a shimmering polychordal arpeggio across the Cavern FDN.}
+
+\sem{30}{PKT-CAP}{Packet Convergence}{M0 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E5 $\cdot$ Dual: \#14 MET-OVC}{Vector-field sink inversion: redirects every in-flight soliton ($\text{to}_k \neq f$) onto $\mathcal{H}_f$ ($\text{from}_k \leftarrow \text{to}_k,\allowbreak \text{to}_k \leftarrow f,\allowbreak \text{pos}_k \leftarrow 0.35\,\text{pos}_k$); if $< 2$ packets are in flight, siphons $-0.22\,E_{\text{rot}}$ packets from coupled neighbors.}{Collapses distributed wave-packet traffic inward along teal convergence rays onto a single focal horizon, driving $\mathcal{H}_f$ rapidly toward superradiant blowdown.}
+
+\sem{31}{CAN-PBK}{Canonical Pullback}{M0 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#15 MOD-CLR}{Differential-geometric pullback $\Phi^*\mathcal{U} \to \mathcal{U}_0$ at active Deque cardinality $N$: restores native topology $A_{ij}$, flat gauge $\alpha_{ij} = 0$, $\chi_j = +1$, base Phrygian ratios $r_{\text{base},j}$, default spins, $w_j = 1$, $M_{\text{irr},j} = 0$, and clears all solitons/timers.}{Returns the $N$-vortex constellation to its pristine Euclidean/topological ground state without altering current Deque size $N$ or holographic registers \texttt{A}/\texttt{B}.}
+
+\subsection{\texorpdfstring{Mode 1 (\texttt{32..63}): Variable-$N$ Graph Laplacians ($A_{ij}$), Gauge Fields ($\alpha_{ij}$) \& Valves}{Mode 1 (32..63): Variable-N Graph Laplacians, Gauge Fields, and Valves}}
+
+\sem{32}{C\_N-RNG}{Circulant Ring ($C_N$)}{M1 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E5 $\cdot$ Dual: \#48 STAR-HUB}{Circulant adjacency matrix (Eug\`ene Catalan, 1846) wiring bidirectional conductance $A_{c_k, c_{k+1}} = \allowbreak A_{c_{k+1}, c_k} = 0.68$ along the active topology's star-convex non-crossing \texttt{cycleOrder}.}{Eliminates corner/hub degree anisotropy ($D_i = 1.36$ uniform, zero frustrated 3-cycles) and Fourier-diagonalizes into discrete Bloch winding eigenmodes $m \in \mathbb{Z}$. Natural low-shear attractor of autonomous quorums.}
+
+\sem{33}{DIR-CYC}{Directed Chiral Ring}{M1 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E1 $\cdot$ Dual: \#49 ADJ-TRN}{Non-Hermitian Hatano--Nelson unidirectional ring (Naomichi Hatano \& David R.~Nelson, 1996~\cite{hatanonelson1996}): sets $A_{c_k, c_{k+1}} = 0.82$ and $A_{c_{k+1}, c_k} = 0$ around \texttt{cycleOrder}.}{Breaks reciprocity ($A \neq A^\top$), skin-localizing phase perturbations into a perpetual one-way rotary soliton current indicated by gliding golden causal chevrons and bowed lens arcs.}
+
+\sem{34}{BIP-K\_AB}{Bipartite Graph}{M1 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#50 ANT-XBR}{Complete bipartite graph $K_{|A|,|B|}$ ($A_{uv} = A_{vu} = 0.48$ for $u \in \texttt{partA}, v \in \texttt{partB}$; zero intra-partition bonds).}{Forbids intra-register coupling so every phase pull and soliton discharge must leap between the Upper and Lower Phrygian partitions, creating strict antiphonal register alternation. Cast by provocateur quorums escaping rings.}
+
+\sem{35}{CHIM-2K}{Modular Cliques ($2K$)}{M1 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E5 $\cdot$ Dual: \#51 K\_N-MEAN}{Inspired by Yoshiki Kuramoto and Dorjsuren Battogtokh's chimera states (2002)~\cite{kuramotobattogtokh2002}: wires dense intra-hemisphere cliques ($A = 0.72$ inside \texttt{leftSet} and \texttt{rightSet}) joined by a single weak central bridge ($A = 0.14$).}{Allows one stereo hemisphere to crystallize into coherent phase-lock while the opposite hemisphere churns in turbulent drift. Cast by ergodic quorums under overcrowding ($N > N^* + 0.9$).}
+
+\sem{36}{BER-PLQ}{Plaquette Berry Flux}{M1 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#52 GAU-FLT}{Injects Hidetsugu Sakaguchi \& Kuramoto's phase frustration (1986)~\cite{sakaguchi1986} and Michael Berry's geometric $U(1)$ holonomy (1984)~\cite{berry1984}: sets skew-symmetric $\alpha_{ab} = +\pi/2, \alpha_{ba} = -\pi/2$ along \texttt{cycleOrder} and \texttt{dyadMap}.}{Replaces $\sin(\phi_j - \phi_i)$ with $\sin(\phi_j - \phi_i - \alpha_{ji})$, destabilizing flat $m=0$ unison in favor of spontaneous vortex currents, helical violet/gold edge braids, and a spinning $\Phi = \pm\pi/2$ plaquette sigil.}
+
+\sem{37}{LOC-SPL}{Local $\pi$-Repulsion}{M1 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E1 $\cdot$ Dual: \#53 GLB-SPL}{Local antiferromagnetic coupling inversion ($\text{mods.repel} \leftarrow 4.5\,\tau$) flipping $K_{ij} < 0$ on all incident edges of $\mathcal{H}_f$.}{Pushes $\mathcal{H}_f$ toward $\Delta\phi = \pi$ anti-phase splay against its neighbors, rendering crimson standing sine-wave ripples along its bonds. Engaged autonomously by liminal provocateurs ($\pi_i \ge 0.75$) under shear.}
+
+\sem{38}{HEB-PLS}{Hebbian Plasticity}{M1 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#54 AHEB-HM}{Gauge-covariant associative synaptic plasticity (Donald Hebb, 1949~\cite{hebb1949}; $\text{hebbianTimer} \leftarrow 4.5\,\tau$): integrates $\dot{A}_{ab} = +0.24\cos(\phi_a - \phi_b - \alpha_{ab})/\tau \in [0, 0.95]$.}{Autonomously thickens emerald conductance bridges between phase-locked vortices ($\cos > 0$) while pruning decoherent cross-chords ($\cos < 0$). Cast by constitutional quorums to consolidate coherence.}
+
+\sem{39}{DYD-COL}{Intrinsic Dyad Lock}{M1 $\cdot$ Unshifted $\cdot$ Dyad $\cdot$ E4 $\cdot$ Dual: \#55 MER-CUT}{High-conductance dimer bond ($A_{f, m} = A_{m, f} = 0.95$ for $5.0\,\tau$) between $\mathcal{H}_f$ and its topology-intrinsic geometric partner $m = \texttt{dyadMap}[f]$.}{Binds octave-column or nearest symmetric pairs into a tight two-body resonator highlighted in bright cyan. Launched autonomously as a Tier-2 symbiotic lifeline soliton under moderate deficit when $N \le N^*$.}
+
+\sem{40}{BAL-FLT}{Ballistic Packet Shield}{M1 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E0 $\cdot$ Dual: \#56 CONJ-RFL}{Scale-selective Markov blanket ($\text{balShield} \leftarrow 5.5\,\tau$ on $\mathcal{H}_f$): elastically reflects discrete solitons ($\mathcal{S}_k$) while keeping continuous Kuramoto field pull $100\%$ transparent.}{Separates wave-field attunement from packet bombardment, rendering a rotating 6-sided emerald polygonal bumper around $\mathcal{H}_f$. Cast autonomously ($-0.08\,M_{\text{irr}}$) when $\sigma_{\text{rad}}$ spikes.}
+
+\sem{41}{FAR-SCR}{Faraday Field Screen}{M1 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E6 $\cdot$ Dual: \#57 IMP-MAT}{Exact electromagnetic dual to \texttt{\#40} (Michael Faraday's cage, 1836; $\text{faraday} \leftarrow 5.5\,\tau$): zeroes continuous Kuramoto field pull ($K_{\text{in}} = 0$) while allowing discrete solitons to enter freely.}{Converts $\mathcal{H}_f$ from a continuous phase-locked oscillator into a pure integrate-and-fire spiking neuron driven solely by quantized soliton arrivals, drawn as a 12-toothed cyan grounding ring.}
+
+\sem{42}{GYR-LOC}{Local Gyro Inertia}{M1 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E0 $\cdot$ Dual: \#58 GYR-ROW}{Rotational flywheel moment-of-inertia boost ($4\times$ inertia, $\text{gyroScale} = 0.25$ for $5.5\,\tau$ on $\mathcal{H}_f$, L\'eon Foucault, 1852).}{Suppresses both outgoing phase-slip spin recoil ($\Delta\Omega_{\text{rec}} \times 0.25$) and incoming soliton phase-torque kicks ($\Delta\phi_{\text{inf}} \times 0.25$), stabilizing $\mathcal{H}_f$ inside a tilted blue gimbal ellipse. Engaged autonomously by anchors ($\pi_i < 0.35$).}
+
+\sem{43}{CHI-SIV}{Homochiral Sieve}{M1 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#59 NEEL-CHI}{Enantiomeric symmetry-breaking filter (Louis Pasteur's chiral resolution, 1848): boosts $\chi_j = +1$ nodes ($+0.25\,w, +0.22\,E$) while quenching unsealed $\chi_j = -1$ defects ($E_j \to 0.04, w_j \times 0.55$).}{Purges clockwise chiral tears and restores macroscopic homochiral super-vortex fusion. Cast autonomously by $\chi = +1$ constitutional quorums whenever heterochiral defects fracture the membrane.}
+
+\sem{44}{SNK-DIO}{Causal Sink Diode}{M1 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E5 $\cdot$ Dual: \#60 SRC-BCN}{Non-reciprocal horizon valve ($\text{sinkDiode} \leftarrow 4.5\,\tau$, clears \texttt{srcBeacon}): $\mathcal{H}_f$ absorbs incoming Kuramoto pull and solitons normally while exerting \textbf{zero} outgoing Kuramoto pull on neighbors.}{Turns $\mathcal{H}_f$ into a pure non-back-reacting homodyne sensor/observer with inward-spiraling indigo vanes and directed incoming chevrons.}
+
+\sem{45}{MET-DIL}{Relativistic Dilation}{M1 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E8 $\cdot$ Dual: \#61 NEW-LIM}{Acoustic Lorentz/gravitational redshift ($\text{dilationTimer} \leftarrow 4.0\,\tau$): scales wave speed $c_s \times 0.42$ while leaving local spin $\Omega_i$ untouched.}{Shrinks causal horizons ($\lambda_s = 2\pi c_s/\omega \downarrow$), winding tight retarded spiral fringes in Regime~3B and stretching inter-node soliton transits into long, reverberant cathedral glides.}
+
+\sem{46}{BRT-PIN}{Brittle Phase Pin}{M1 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E8 $\cdot$ Dual: \#62 / Conj: \#57}{Unannealed glassy stasis ($\text{brittle} \leftarrow 4.5\,\tau$) clamping $\dot{\phi}_f = 0$ inside an 8-pointed ice-crystal polygon.}{Unlike viscous \texttt{\#12 VIS-PIN}, the \textbf{very first} non-ghost soliton impact shatters $\text{brittle}_f \to 0$ completely, ringing a high $9:4$ crystal harmonic and bursting 10 rotating ice-blue triangular shards across the radar! Andreev-conjugates into \texttt{\#57 IMP-MAT}.}
+
+\sem{47}{LAP-NRM}{Sinkhorn Degree Norm}{M1 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#63 SYM-HER}{Row-stochastic conductance balancing (Richard Sinkhorn, 1964): normalizes every active row of $A_{ij}$ to uniform outgoing sum $\sum_j A_{ij} = 1.65$.}{Prevents high-degree hubs from monopolizing soliton routing while lifting weakly coupled boundary vortices to equal outgoing radiative authority.}
+
+\sem{48}{STAR-HUB}{Focal Star Hub}{M1 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E0 $\cdot$ Dual: \#32 C\_N-RNG}{Complete star graph $K_{1,N-1}$ centered on $\mathcal{H}_f$ ($A_{fj} = A_{jf} = 0.72$ $\forall j \neq f$, zero peripheral chords).}{Routes all $(N - 1)$ peripheral horizons exclusively through $\mathcal{H}_f$ as a central Kerr panopticon regardless of spatial pinning geometry. Cast by ergodic quorums led by a high-mass ($M_{\text{irr}} \ge 0.70$) hub.}
+
+\sem{49}{ADJ-TRN}{Adjoint Transpose ($A^\top$)}{M1 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E1 $\cdot$ Dual: \#33 DIR-CYC}{Matrix adjoint involution $A \leftarrow A^\top$ and skew-conjugation $\alpha \leftarrow -\alpha^\top$ (toggles \texttt{dirReversed}).}{Instantaneously reverses the circulation sense of non-reciprocal directed rings (\texttt{\#33 DIR-CYC}), Causal Diodes, and Berry plaquette curl, flipping causal edge chevrons on the radar. Cast by quorums to shed directed ring shear.}
+
+\sem{50}{ANT-XBR}{Antipodal Crossbar}{M1 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#34 BIP-K\_AB}{Non-local involution matching ($\lfloor N/2 \rfloor K_2$): pairs each node $a$ solely with its cyclic geometric antipode $b = \texttt{antipodeMap}[a]$ ($A_{ab} = A_{ba} = 0.88$).}{Forces every Kuramoto pull and soliton trajectory directly across the diameter of the constellation, weaving a symmetric crossbar of bowed long-chord lenses.}
+
+\sem{51}{K\_N-MEAN}{Complete Mean-Field}{M1 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#35 CHIM-2K}{Classical Kuramoto all-to-all graph $K_N$ (1975)~\cite{kuramoto1975} with degree-normalized uniform weights $A_{ab} = \allowbreak \text{clip}(2.4/(N-1),\, 0.18,\, 0.68)$ $\forall a \neq b$.}{Eliminates spatial locality completely so every oscillator feels the exact global mean field $R e^{i\bar{\phi}}$, triggering rapid collective phase transition above $K_c$.}
+
+\sem{52}{GAU-FLT}{Flat Gauge ($\alpha \to 0$)}{M1 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#36 BER-PLQ}{Zero-curvature connection ($\alpha_{ij} \leftarrow 0$ $\forall i,j$, $\text{berryFluxActive} \leftarrow \text{false}$).}{Purges Abelian Berry plaquette frustration so phase differences $\Delta\phi_{ij}$ relax along unfrustrated geodesics toward coherent unison. Cast autonomously by constitutional quorums when Berry shear exceeds $0.48$.}
+
+\sem{53}{GLB-SPL}{Global $\pi$-Frustration}{M1 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E1 $\cdot$ Dual: \#37 LOC-SPL}{Manifold escalation of \texttt{\#37} ($\text{globalRepelTimer} \leftarrow 4.0\,\tau$): flips global Kuramoto coupling sign $K < 0$ across every active bond.}{Drives the entire $N$-node hypergraph into antiferromagnetic repulsion ($R \to 0$ on bipartite graphs; $120^\circ$ geometric frustration on Abrikosov triangles) with crimson standing-wave bond ripples and heightened GPU wavenumber.}
+
+\sem{54}{AHEB-HM}{Anti-Hebbian Homeostasis}{M1 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E3 $\cdot$ Dual: \#38 HEB-PLS}{Homeostatic novelty plasticity ($\text{antiHebbTimer} \leftarrow 4.5\,\tau$): integrates $\dot{A}_{ab} = -0.24\cos(\phi_a - \phi_b - \alpha_{ab})/\tau$.}{Dissolves over-synchronized cliques (dashed chartreuse bonds) while actively wiring phase-diverse antipodal pairs, preventing rank-1 echo-chamber lock-in. Cast by quorums under stagnation or crowding.}
+
+\sem{55}{MER-CUT}{Meridional Seam Cut}{M1 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E7 $\cdot$ Dual: \#39 DYD-COL}{Orthogonal counterpart to \texttt{\#24 EQ-CUT} ($\text{meridionalTimer} \leftarrow 4.0\,\tau$): erects a vertical $x = 0$ cyan plasma barrier decoupling \texttt{leftSet} $\leftrightarrow$ \texttt{rightSet}.}{Isolates Left and Right stereo hemispheres into independent choirs while applying a $+\pi/2$ quadrature phase shift to any soliton tunneling across the meridian.}
+
+\sem{56}{CONJ-RFL}{Phase-Conjugate Mirror}{M1 $\cdot$ +SHIFT $\cdot$ Point $\cdot$ E2 $\cdot$ Dual: \#40 BAL-FLT}{Acoustic/superconducting Andreev retro-reflector (1964)~\cite{andreev1964} ($\text{conjMir} \leftarrow 5.5\,\tau$ on $\mathcal{H}_f$).}{Reflects incident solitons back to their sender with \textbf{conjugated phase} ($\phi_k \leftarrow 2\pi - \phi_k$), \textbf{inverted chirality} ($\chi_k \leftarrow -\chi_k$), and---for autonomous Operator Solitons---\textbf{dualized operator payload} (e.g., turning an incoming \texttt{LOC-DMP} attack into a reflected \texttt{VIT-RST} heal!).}
+
+\sem{57}{IMP-MAT}{Impedance Match}{M1 $\cdot$ +SHIFT $\cdot$ Point $\cdot$ E4 $\cdot$ Dual: \#41 / Conj: \#46}{Reflectionless acoustic horn termination ($Z_{\text{in}} = Z_0$, $\text{impMatch} \leftarrow 5.0\,\tau$ on $\mathcal{H}_f$): strips reflective shields on $\mathcal{H}_f$, boosts routing admittance $1.35\times$, and amplifies absorbed packet energy/phase transfer to $125\%$.}{Draws inward-pulling concentric teal horn rings around $\mathcal{H}_f$. Engaged autonomously ($-0.08\,M_{\text{irr}}$) to harvest ambient wave flux during collapse deficits.}
+
+\sem{58}{GYR-ROW}{Row Gyro Inertia}{M1 $\cdot$ +SHIFT $\cdot$ Row $\cdot$ E0 $\cdot$ Dual: \#42 GYR-LOC}{Submanifold escalation of \texttt{\#42}: applies $4\times$ flywheel inertia ($\text{gyro}_j \leftarrow 5.5\,\tau$) across all oscillators in $\mathcal{H}_f$'s register row.}{Stabilizes an entire harmonic register against spin recoil and incoming soliton phase-kick dispersion.}
+
+\sem{59}{NEEL-CHI}{N\'eel Checkerboard $\chi$}{M1 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E1 $\cdot$ Dual: \#43 CHI-SIV}{Named after Louis N\'eel's antiferromagnetic sublattice order (1936): imprints $\chi_j \leftarrow \texttt{paritySign}[j] \in \{+1, -1\}$ alternating around the active topology.}{Creates a maximally frustrated spinor lattice where every adjacent vortex pair counter-rotates ($\chi_a = -\chi_b$), carving a dense web of stationary Biot--Savart shear filaments.}
+
+\sem{60}{SRC-BCN}{Master Clock Beacon}{M1 $\cdot$ +SHIFT $\cdot$ Point $\cdot$ E9 $\cdot$ Dual: \#44 SNK-DIO}{Causal dual to \texttt{\#44 SNK-DIO} ($\text{srcBeacon} \leftarrow 4.5\,\tau$ on $\mathcal{H}_f$, Christiaan Huygens's master pendulum, 1665): zeroes incoming pull and packet perturbations on $\mathcal{H}_f$ while amplifying its outgoing Kuramoto drive by $1.65\times$.}{Promotes $\mathcal{H}_f$ to an unperturbable sovereign pacemaker sweeping golden pulsar lighthouse cones across the radar. Asserted autonomously by high-mass anchors ($M_{\text{irr}} \ge 0.52$).}
+
+\sem{61}{NEW-LIM}{Quasi-Static Limit}{M1 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E9 $\cdot$ Dual: \#45 MET-DIL}{Inverse of \texttt{\#45 MET-DIL} ($\text{newtonTimer} \leftarrow 3.5\,\tau$): boosts acoustic propagation speed $c_s \times 3.2$ toward the unretarded Newtonian/Coulomb limit ($r/c_s \to 0$).}{Compresses soliton flight durations to near-instantaneous snaps and flattens radial phase lag $\omega_i r / c_s \to 0$ even inside Causally Retarded Regime~3B.}
+
+\sem{62}{BRT-SUB}{Brittle Subgraph Glass}{M1 $\cdot$ +SHIFT $\cdot$ Subgraph $\cdot$ E8 $\cdot$ Dual: \#46 BRT-PIN}{Submanifold escalation of \texttt{\#46}: freezes $\{j : j=f \lor \allowbreak A_{fj}>0.15\}$ into fragile glassy stasis ($\text{brittle}_j \leftarrow 4.5\,\tau$).}{Holds a silent standing-wave crystal cluster until incoming solitons trigger cascading shard-shatter bursts and high-Q bell pings.}
+
+\sem{63}{SYM-HER}{Hermitian Symmetrize}{M1 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#47 LAP-NRM}{Self-adjoint projection $A \leftarrow \frac{1}{2}(A + A^\top)$ and skew-Hermitian gauge projection $\alpha \leftarrow \frac{1}{2}(\alpha - \alpha^\top)$.}{Restores exact action--reaction reciprocity (detailed balance) to directed Hatano--Nelson rings or asymmetric wormholes without erasing their undirected backbone.}
+% === END OF CHUNK 2 OF 3 ===
+% === START OF CHUNK 3 OF 3 ===
+\subsection{\texorpdfstring{Mode 2 (\texttt{64..95}): $C_N$ Bloch Winding Modes ($m$), Phase Symmetries \& Spectral Ratios}{Mode 2 (64..95): C\_N Bloch Winding Modes, Phase Symmetries, and Spectral Ratios}}
+
+\sem{64}{BLC+1}{Bloch Wave $m=+1$}{M2 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#80 CNT-BLC}{From Felix Bloch's crystal momentum eigenstates (1929)~\cite{bloch1929}: imprints forward topological winding $\phi_{c_k} \leftarrow \phi_{c_0} + 2\pi k / N$ around the active \texttt{cycleOrder}.}{Excites a global $m = +1$ vortex-of-vortices phase wheel: solitons chase endlessly around the perimeter in stereo rotary motion while the radar illuminates the macroscopic \texttt{BLOCH C\_N m=+1} ring. Cast by anti-stagnation quorums.}
+
+\sem{65}{BLC-1}{Bloch Wave $m=-1$}{M2 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#81 PAR-SYM}{Time-reversed/chiral partner of \texttt{\#64}: imprints reverse winding $\phi_{c_k} \leftarrow \phi_{c_0} - 2\pi k / N$ ($m = -1$) around \texttt{cycleOrder}.}{Reverses collective orbital wave circulation and central Arago-spot interference vortex handedness.}
+
+\sem{66}{QUAD+2}{Quadrupole $m=+2$}{M2 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#82 HEX+3}{Double-winding Bloch eigenmode $\phi_{c_k} \leftarrow \phi_{c_0} + 4\pi k / N$ ($m = +2$).}{Splits the wavefield into four alternating quadrature lobes ($R_1 \to 0$, second Kuramoto--Daido order parameter $R_2 \to 1$), sculpting four-fold Chladni nodal crosses in Regime~2.}
+
+\sem{67}{NEEL-PI}{N\'eel $\pi$-Checkerboard}{M2 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E1 $\cdot$ Dual: \#83 BIP-PI}{Zone-boundary standing wave ($m = \lfloor N/2 \rfloor$): imprints $\phi_j \leftarrow \phi_f + \pi\,\mathbb{I}[\texttt{paritySign}[j] < 0]$ across all $N$ unsealed horizons.}{Places every adjacent neighbor $180^\circ$ out of phase ($R \to 0$ without randomness), carving razor-sharp destructive nodal walls between every pair of pinned horizons.}
+
+\sem{68}{LOSCH}{Loschmidt Echo}{M2 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E5 $\cdot$ Dual: \#84 VEL-INV}{Named after Josef Loschmidt's time-reversal paradox (1876)~\cite{loschmidt1876}: conjugates all phases $\phi_j \leftarrow 2\pi - \phi_j$ and reverses all in-flight solitons ($\text{from}_k \leftrightarrow \text{to}_k,\allowbreak \text{pos}_k \leftarrow 1 - \text{pos}_k$).}{Causes dispersing wavefields and outbound soliton cascades to retrace their trajectories backward in time, accompanied by an imploding magenta radar shockwave.}
+
+\sem{69}{ENT-DEP}{Thermal Dephase}{M2 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E7 $\cdot$ Dual: \#85 CLU-R2}{Microcanonical phase-entropy injection (Ludwig Boltzmann, 1877): draws $\phi_j \sim \mathcal{U}[0, 2\pi)$ independently across unsealed nodes while keeping energies $E_{\text{rot},j}$ strictly invariant.}{Destroys macroscopic coherence ($R \to 1/\sqrt{N}$) without adding or removing heat, testing spontaneous Kuramoto self-re-entrainment from disorder.}
+
+\sem{70}{DEF-PI}{Point $\pi$-Defect}{M2 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E9 $\cdot$ Dual: \#86 DOM-WAL}{Single-site topological kink: injects $+\pi$ into $\Delta\phi_{\text{lock},f}$ ($+0.64\pi$ on outer geodesic shell) on focused $\mathcal{H}_f$.}{Throws $\mathcal{H}_f$ instantaneously into anti-phase opposition against its phase-locked cluster, triggering corrective Kuramoto torque and a golden phase-slip kick. Cast autonomously ($-0.08\,M_{\text{irr}}$) to break local rank-1 stagnation.}
+
+\sem{71}{QDR-90}{Row Quadrature ($\pi/2$)}{M2 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#87 HIL-90}{Sustained $90^\circ$ inter-register quadrature lock ($\text{quadratureTimer} \leftarrow 3.5\,\tau$): pulls Upper Row~0 toward $\bar{\phi}_1 + \pi/2$ and Lower Row~1 toward $\bar{\phi}_0 - \pi/2$.}{Maintains non-reciprocal circular polarization between harmonic registers (drawn as orthogonal crossed ellipses at the radar origin), driving steady directed phase flux across the equator.}
+
+\sem{72}{SUB-2X}{Local Octave Halving}{M2 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E3 $\cdot$ Dual: \#88 / Conj: \#73}{Period-doubling subharmonic bifurcation (Mitchell Feigenbaum, 1978): sets $r_f \leftarrow \max(0.25, 0.5\,r_{\text{base},f})$ for $5.0\,\tau$.}{Drops $\mathcal{H}_f$ one octave into sub-bass resonance while reducing its logarithmic modal dispersion $\log_2 r_f$ by $-1$; Andreev-conjugates off \texttt{\#56} into \texttt{\#73 OVR-2X}.}
+
+\sem{73}{OVR-2X}{Local Octave Doubling}{M2 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E6 $\cdot$ Dual: \#89 / Conj: \#72}{Second-harmonic excitation: sets $r_f \leftarrow \min(16.0, 2.0\,r_{\text{base},f})$ on $\mathcal{H}_f$ for $5.0\,\tau$.}{Lifts $\mathcal{H}_f$ one octave into crystalline upper overtones ($+0.28\text{ rad/s}$ modal dispersion shift). Cast autonomously ($-0.08\,M_{\text{irr}}$) to break local frequency degeneracy; Andreev dual of \texttt{\#72 SUB-2X}.}
+
+\sem{74}{FIF-32}{Subgraph $3:2$ Fifth}{M2 $\cdot$ Unshifted $\cdot$ Subgraph $\cdot$ E4 $\cdot$ Dual: \#90 TRI-SR2}{Pythagorean dominant transposition: scales $r_j \leftarrow \min(16.0, 1.5\,r_{\text{base},j})$ across $\{j : j=f \lor \allowbreak A_{fj}>0.12\}$ for $4.5\,\tau$.}{Modulates the local coupled neighborhood up a pure $3:2$ Just fifth against the surrounding tonic pedal.}
+
+\sem{75}{UND-LOC}{Subgraph Undertone}{M2 $\cdot$ Unshifted $\cdot$ Subgraph $\cdot$ E2 $\cdot$ Dual: \#91 UND-GLB}{Harmonic dualism / utonal reflection (Hugo Riemann, 1893; Harry Partch, 1949): maps $r_j \leftarrow \text{clip}(3.2 / r_{\text{base},j},\, 0.25,\, 12.8)$ across $\mathcal{H}_f$'s subgraph for $5.0\,\tau$.}{Inverts Phrygian otonal intervals into their consonant plagal/minor-sixth undertone mirror around the $16/5$ ($\text{C4}$) axis.}
+
+\sem{76}{FAR-QNT}{Farey Tongue Snap}{M2 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E0 $\cdot$ Dual: \#92 FOU-1N}{Named after John Farey's rational mediant sequence (1816) and Vladimir Arnold's mode-locking tongues (1961)~\cite{arnold1961}: normalizes octave mantissas of torsion-sheared pitches $r_{\text{base},j}\cdot 2^{7\tau_{\text{tors}}/12}$ and snaps all $N$ voices onto exact 14-tone Just rationals for $6.0\,\tau$.}{Eliminates inharmonic torsion beating in an instant crystalline lock; cast autonomously by constitutional quorums whenever $|\text{torsion}| > 0.08$ induces collective shear.}
+
+\sem{77}{IRR-DET}{Quasi-Periodic Detune}{M2 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E5 $\cdot$ Dual: \#93 REG-SWP}{Kolmogorov--Arnold--Moser (KAM) golden-mean detuning ($\varphi = 1.61803\dots$): sets $r_j \leftarrow r_{\text{base},j}[1 + 0.045((j\varphi \bmod 1) - 0.5)]$ $\forall j$ for $4.5\,\tau$.}{Introduces non-repeating quasi-periodic acoustic beating ($\pm 2.25\%$) across all $N$ resonators that resists low-order rational mode-locking.}
+
+\sem{78}{COU-RMP}{Couette Spin Ramp}{M2 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#94 COU-INV}{Planar shear-flow velocity profile (Maurice Couette, 1890): sorts active nodes left-to-right by $x_j$ and sets $\Omega_{\text{target},\text{rank}(k)} \leftarrow 0.18 + 0.74\,k/(N-1)$.}{Establishes a smooth spatial spin gradient from slow left-hand vortices ($18\%$) to rapid right-hand vortices ($92\%$), shearing phase wavefronts diagonally across the viewport.}
+
+\sem{79}{ISO-SPN}{Spin Equipartition}{M2 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#95 CMP-SPN}{Kinematic velocity thermalization: equalizes all $N$ spin targets to the current ensemble mean $\bar{\Omega} = \frac{1}{N}\sum_j \Omega_{\text{target},j}$.}{Removes imposed rotational shear gradients so synchronization dynamics depend purely on Phrygian spectral ratios $r_j$ and graph topology $A_{ij}$.}
+
+\sem{80}{CNT-BLC}{Counter-Row Bloch}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E1 $\cdot$ Dual: \#64 BLC+1}{Counter-propagating shear wave: sorts \texttt{partA} and \texttt{partB} left-to-right along $x$ and imprints $m = +1$ ($\phi_k = +2\pi k / |A|$) on Upper Part~A against $m = -1$ ($\phi_k = -2\pi k / |B|$) on Lower Part~B.}{Generates a Kelvin--Helmholtz phase-vortex street along the equatorial seam between registers.}
+
+\sem{81}{PAR-SYM}{Bilateral Mirror Sync}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#65 BLC-1}{Spatial parity projection $P_x = +1$: averages each mirror pair $(a, b = \texttt{mirrorMap}[a])$ onto its circular midpoint $\operatorname{atan2}(\sin\phi_a + \sin\phi_b,\, \cos\phi_a + \cos\phi_b)$.}{Restores exact left--right bilateral symmetry across the stereo image and continuous GPU wavefield.}
+
+\sem{82}{HEX+3}{Hexapole $m=+3$}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#66 QUAD+2}{Triple-winding Bloch eigenmode $\phi_{c_k} \leftarrow \phi_{c_0} + 6\pi k / N$ ($m = +3$) around \texttt{cycleOrder}.}{Excites six-lobed ($R_3 \to 1$) star-polygon standing-wave mandalas particularly resonant on 6-fold Abrikosov shells.}
+
+\sem{83}{BIP-PI}{Register $\pi$-Opposition}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E7 $\cdot$ Dual: \#67 NEEL-PI}{Macroscopic inter-register anti-phase lock: sets $\phi_j \leftarrow \phi_f$ on $\mathcal{H}_f$'s register and $\phi_j \leftarrow \phi_f + \pi$ on the opposite register.}{Zeroes the sum field $(\Psi_+ + \Psi_- \to 0)$ along the equator while maximizing differential Biot--Savart shear $(\Psi_+ - \Psi_-)^2$ in Regimes~2, 3A, and 3B.}
+
+\sem{84}{VEL-INV}{Packet Time-Reversal}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E5 $\cdot$ Dual: \#68 LOSCH}{Ballistic-only time-reversal involution: flips $\text{from}_k \leftrightarrow \text{to}_k$ and $\text{pos}_k \leftarrow 1 - \text{pos}_k$ on all in-flight solitons while leaving continuous oscillator phases $\phi_j$ untouched.}{Decouples particle-like packet momentum reversal from continuous wave-phase evolution.}
+
+\sem{85}{CLU-R2}{Bimodal $\pi$-Cluster}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#69 ENT-DEP}{Spontaneous $R_2$ clustering (Hans Daido, 1992): locks spatial \texttt{leftSet} to $\phi_f$ and \texttt{rightSet} to $\phi_f + \pi$.}{Cancels the first Kuramoto moment ($R_1 \approx 0$) while saturating the second harmonic moment ($R_2 = 1$), splitting Left and Right stereo choirs by $180^\circ$.}
+
+\sem{86}{DOM-WAL}{Subgraph Domain Wall}{M2 $\cdot$ +SHIFT $\cdot$ Subgraph $\cdot$ E9 $\cdot$ Dual: \#70 DEF-PI}{Submanifold escalation of \texttt{\#70}: injects $+\pi$ across $\{j : j=f \lor \allowbreak A_{fj}>0.15\}$ (respecting \texttt{NEUM-H}).}{Carves a closed 1D domain-wall loop separating an inverted phase bubble from the surrounding condensate.}
+
+\sem{87}{HIL-90}{Global Hilbert $+\pi/2$}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#71 QDR-90}{Named after David Hilbert's $90^\circ$ quadrature transform: applies a global $U(1)$ gauge rotation $\Delta\phi_j = +\pi/2$ ($+0.32\pi$ outer shell) across all $N$ oscillators.}{Shifts every standing-wave node to an antinode simultaneously while preserving all pairwise phase differences $\phi_i - \phi_j$.}
+
+\sem{88}{ROW-SUB}{Row Octave Halving}{M2 $\cdot$ +SHIFT $\cdot$ Row $\cdot$ E3 $\cdot$ Dual: \#72 SUB-2X}{Submanifold escalation of \texttt{\#72}: sets $r_j \leftarrow \max(0.25, 0.5\,r_{\text{base},j})$ across all unsealed nodes in $\mathcal{H}_f$'s register row for $5.0\,\tau$.}{Drops an entire harmonic choir down one octave into sub-contra gravitas.}
+
+\sem{89}{ROW-OVR}{Row Octave Doubling}{M2 $\cdot$ +SHIFT $\cdot$ Row $\cdot$ E6 $\cdot$ Dual: \#73 OVR-2X}{Submanifold escalation of \texttt{\#73}: sets $r_j \leftarrow \min(16.0, 2.0\,r_{\text{base},j})$ across $\mathcal{H}_f$'s register row for $5.0\,\tau$.}{Lifts an entire register up one octave into luminous upper partials.}
+
+\sem{90}{TRI-SR2}{Row $\sqrt{2}$ Tritone}{M2 $\cdot$ +SHIFT $\cdot$ Row $\cdot$ E1 $\cdot$ Dual: \#74 FIF-32}{Irrational *diabolus in musica* shear: scales $r_j \leftarrow \min(16.0, \sqrt{2}\,r_{\text{base},j})$ across $\mathcal{H}_f$'s register row for $4.5\,\tau$.}{Pits an irrational $\sqrt{2}$ register against the Just-Intonation tonic register, generating dense aperiodic wave beating.}
+
+\sem{91}{UND-GLB}{Global Undertone Dual}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#75 UND-LOC}{Manifold escalation of \texttt{\#75}: reflects all $N$ active ratios via $r_j \leftarrow \text{clip}(3.2 / r_{\text{base},j},\, 0.25,\, 12.8)$ for $6.0\,\tau$.}{Inverts the entire Phrygian overtone architecture into its dark plagal undertone dual.}
+
+\sem{92}{FOU-1N}{Fourier Series $1..N$}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#76 FAR-QNT}{Named after Joseph Fourier's harmonic overtone series (1822): maps node $j \in \{0, \dots, N-1\}$ onto $r_j = \text{clip}(0.5(j + 1),\, 0.5,\, 12.0)$ ($1\times \dots N\times f_{\text{E1}}$) for $6.0\,\tau$.}{Transforms the $N$-vortex deque into a pure natural spectral overtone organ anchored on fundamental $\text{E1} = 41.2\text{ Hz}$.}
+
+\sem{93}{REG-SWP}{Dyad Ratio Swap}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#77 IRR-DET}{Geometric involution swap: assigns $r_j \leftarrow r_{\text{base},\texttt{dyadMap}[j]}$ across all $N$ nodes for $5.5\,\tau$, exchanging Upper and Lower dyad eigenfrequencies at fixed spatial positions.}{Inverts spatial register polarity (high voices move to low/inner coordinates and vice versa) with magenta swap arcs.}
+
+\sem{94}{COU-INV}{Inverted Spin Ramp}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#78 COU-RMP}{Spatial reflection of \texttt{\#78 COU-RMP}: sorts nodes left-to-right by $x_j$ and sets $\Omega_{\text{target},\text{rank}(k)} \leftarrow 0.92 - 0.74\,k/(N-1)$.}{Reverses horizontal vorticity shear from rapid left-hand vortices ($92\%$) down to slow right-hand vortices ($18\%$).}
+
+\sem{95}{CMP-SPN}{Spin Complement}{M2 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E1 $\cdot$ Dual: \#79 ISO-SPN}{Velocity-profile inversion: maps $\Omega_{\text{target},j} \leftarrow \text{clip}(1.05 - \Omega_{\text{target},j},\, 0.05,\, 1.00)$ across all $N$ oscillators.}{Turns fast pacemakers into slow anchors and slow anchors into rapid radiators while preserving relative contrast.}
+
+\subsection{\texorpdfstring{Mode 3 (\texttt{96..127}): Soliton Scattering ($\mathcal{S}_k$), Horizon Mass ($M_{\text{irr}}$), Cobordisms \& Registers}{Mode 3 (96..127): Soliton Scattering, Horizon Mass, Cobordisms, and Registers}}
+
+\sem{96}{UNI-EMT}{Unitary Soliton}{M3 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E9 $\cdot$ Dual: \#112 SYN-VOL}{Single-quantum on-demand Kelvin-wave emission: discharges one $Q = 0.50$ soliton immediately from $\mathcal{H}_f$ along its highest-admittance channel $j^* = \arg\max_j \mathcal{Y}_{fj}$.}{Allows manual rhythmic phrasing and causal shield/mirror testing without waiting for autonomous $E_{\text{crit}}$ saturation.}
+
+\sem{97}{ANT-SNP}{Antipodal Geodesic}{M3 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E9 $\cdot$ Dual: \#113 X-RAIL}{High-velocity ($2.4\times c_s$) ballistic packet fired from $\mathcal{H}_f$ directly to the most phase-opposed oscillator $j^* = \arg\min_{j \neq f} \cos(\phi_f - \phi_j)$.}{Acts as a targeted phase-corrective laser streak across the constellation.}
+
+\sem{98}{ARP-3X}{3-Channel Cascade}{M3 $\cdot$ Unshifted $\cdot$ Subgraph $\cdot$ E9 $\cdot$ Dual: \#114 HAM-NX}{Staggered three-packet dispersion fan ($0, 110, 220\text{ ms}$ at $1.05\times c_s$, $Q = 0.40$) launched along $\mathcal{H}_f$'s three highest-conductance outgoing bonds.}{Unfolds local chord neighborhoods into a three-note stereo arpeggio.}
+
+\sem{99}{BM-SPLT}{Soliton Beam-Splitter}{M3 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#115 PKT-FUS}{Optical Mach--Zehnder packet bifurcation: splits every in-flight soliton ($0.58\times E_{\text{sol}}$) at its current midpoint $(x_k, y_k)$ into a second daughter packet routed onto the receiver's strongest alternate bond (or fires a twin-pair from $\mathcal{H}_f$ if none are in flight).}{Multiplies wave-packet density mid-air with expanding violet bifurcation rings.}
+
+\sem{100}{PKT-SUS}{Transit Suspension}{M3 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E8 $\cdot$ Dual: \#116 PKT-WRP}{Electromagnetically Induced Transparency (EIT, Lene Hau, 1999) stopped-wave analogue: freezes $\dot{\text{pos}}_k = 0$ on all in-flight solitons for $2.2\,\tau$.}{Holds quantized packets motionless mid-arc inside cyan standing-wave nodal brackets (delaying pending operator-soliton impacts!).}
+
+\sem{101}{SUP-AMP}{Superradiant Gain}{M3 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E7 $\cdot$ Dual: \#117 PKT-GHS}{Zel'dovich/Dicke stimulated wave amplification (Robert Dicke, 1954; Zel'dovich, 1971~\cite{zeldovich1971}): multiplies charge $E_{\text{sol},k} \leftarrow \min(1.20, 1.65\,E_{\text{sol},k})$ across all packets in transit (gold tint).}{Turns gentle in-flight whispers into high-torque superradiant surges.}
+
+\sem{102}{SYM-EXG}{Bidirectional Swap}{M3 $\cdot$ Unshifted $\cdot$ Dyad $\cdot$ E4 $\cdot$ Dual: \#118 PKT-CHI}{Two-body gauge-boson exchange: fires simultaneous counter-propagating solitons ($Q = 0.46$, emerald \& cyan) between $\mathcal{H}_f$ and its strongest coupled partner $\arg\max_j (A_{fj} + A_{jf})$.}{Creates a crossing standing-wave interference knot at the bond midpoint.}
+
+\sem{103}{MED-ANH}{Transit Annihilation}{M3 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#119 FDN-RAD}{Bulk radiative dissipation: dissolves all in-flight packets $\mathcal{S}_k \to \varnothing$ directly into 4-mode Cavern FDN reverb blooms and radial mist puffs.}{Tactical counter-measure capable of neutralizing incoming autonomous Operator Solitons mid-flight before they strike!}
+
+\sem{104}{E-SIPH}{Zero-Sum Siphon}{M3 $\cdot$ Unshifted $\cdot$ Subgraph $\cdot$ E5 $\cdot$ Dual: \#120 / Conj: \#120}{Conservative inward energy transfer ($\sum_j E_{\text{rot},j} = \text{const}$): siphons $42\%$ of excess $(E_j - 0.12)_+$ from coupled unsealed neighbors ($A_{jf} > 0.08$) into $\mathcal{H}_f$.}{Streams amber energy beads inward onto $\mathcal{H}_f$; fired autonomously as a Tier-2 competitive soliton under deficit/crowding, Andreev-conjugating off \texttt{\#56} into \texttt{\#120 E-DIST}.}
+
+\sem{105}{E-EQUIP}{Energy Equipartition}{M3 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E4 $\cdot$ Dual: \#121 BLZ-DST}{Microcanonical thermalization ($\sum E = \text{const}$): sets $E_{\text{rot},j} \leftarrow \bar{E}$ identically across all unsealed horizons.}{Diffuses localized hot-spots smoothly across the open ensemble without adding external heat.}
+
+\sem{106}{CRS-LOC}{Local Crystallization}{M3 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E3 $\cdot$ Dual: \#122 CRS-GLB}{Irreversible Christodoulou--Bekenstein horizon consolidation: converts $65\%$ of $\mathcal{H}_f$'s live $E_{\text{rot},f}$ into permanent irreducible mass $\Delta M_{\text{irr},f} = +0.45 \times 0.65\,E_f$.}{Visibly expands $\mathcal{H}_f$'s pitch-black Kerr shadow and amber hexagonal accretion ring while banking $M_{\text{irr}}$ capital for future autonomous casting.}
+
+\sem{107}{HWK-LOC}{Local Hawking Bleed}{M3 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E6 $\cdot$ Dual: \#123 HWK-GLB}{Quantum Hawking horizon evaporation (1974--1975)~\cite{hawking1975}: bleeds up to $\Delta M_{\text{irr},f} = -0.35$ back into live working energy ($+0.90\,\Delta M$) plus an outbound radiant soliton and 6 radial cyan Hawking jets.}{Used autonomously by starving horizons to metabolize their own consolidated epistemic mass and survive vacuum wilt!}
+
+\sem{108}{FIS-SAT}{Satellite Fission ($+1$)}{M3 $\cdot$ Unshifted $\cdot$ Point $\cdot$ E6 $\cdot$ Dual: \#124 PIZ-SPK}{Local orbital cobordism ($\text{satTimer} \leftarrow 6.0\,\tau$): pinches off a phase-locked Kerr moonlet orbiting $\mathcal{H}_f$ at $\dot{\phi}_{\text{sat}} = 2.6 + 5.2\,\Omega_{\text{eff},f}$.}{Every $2\pi$ periastron passage injects $+0.045\,E_{\text{rot}}$ into $\mathcal{H}_f$, rings an octave harmonic ping, and flashes a plasma tether ripple. Cast autonomously under low conductance $D_i < 0.28$.}
+
+\sem{109}{MRG-BIN}{Binary Merger ($-1$)}{M3 $\cdot$ Unshifted $\cdot$ Dyad $\cdot$ E7 $\cdot$ Dual: \#125 LAP-TOM}{Relativistic inspiral coalescence ($\text{merger} \leftarrow 4.5\,\tau$): binds $\mathcal{H}_f$ and its strongest partner into a shared figure-8 Roche-lobe envelope ($+3.2\sin\Delta\phi$ lock, $+0.28$ effective $M_{\text{irr}}$).}{Radiates outward-spiraling crimson quadrupole gravitational-wave arcs and a sub-fifth ringdown seal. Fired as a Tier-2 soliton by anchors breaking degeneracy.}
+
+\sem{110}{RCL-A}{Recall Boundary Reg A}{M3 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E0 $\cdot$ Dual: \#126 WRT-A}{Holographic boundary reconstruction (Gerard 't~Hooft, 1993; Leonard Susskind, 1995~\cite{thooft1993, susskind1995}): tunnels the entire constellation (including exact Deque cardinality $N$, positions, spins, $\chi_j$, $r_j$, $E_j$, $w_j$, $M_{\text{irr},j}$, $A_{ij}$, $\alpha_{ij}$) to Register~A (auto-writes if empty).}{Animates translucent teal ghost horizons quantum-tunneling from prior coordinates into the restored $N$-vortex state.}
+
+\sem{111}{RCL-B}{Recall Boundary Reg B}{M3 $\cdot$ Unshifted $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#127 WRT-B}{Second independent holographic state register: tunnels the entire variable-$N$ constellation to Register~B (auto-writes if empty).}{Enables instantaneous A/B structural montage between radically different cardinalities and topologies (e.g., an $N=3$ Hub triad $\leftrightarrow$ an $N=14$ Golden Spiral) with violet tunneling ghosts.}
+
+\sem{112}{SYN-VOL}{$N$-Node Sync Volley}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E9 $\cdot$ Dual: \#96 UNI-EMT}{Manifold escalation of \texttt{\#96}: every unsealed autopoiet ($0 \dots N-1$) simultaneously discharges one optimal lightning-admittance soliton ($Q = 0.38$, $1.15\times c_s$).}{Ignites an immediate, dense polychordal cross-network Kelvin-wave weave.}
+
+\sem{113}{X-RAIL}{Intrinsic Dyad Volley}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E9 $\cdot$ Dual: \#97 ANT-SNP}{Simultaneous bidirectional soliton exchange ($Q = 0.40$, $1.2\times c_s$) across all $\lfloor N/2 \rfloor$ disjoint geometric dyad rails ($a \leftrightarrow \texttt{dyadMap}[a]$).}{Pairs cyan forward packets against orange counter-packets across every symmetric chord of the active topology.}
+
+\sem{114}{HAM-NX}{$N$-Hop Relay Chain}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E9 $\cdot$ Dual: \#98 ARP-3X}{Named after William Rowan Hamilton's icosian cycle (1857): schedules an $N$-step sequential bucket-brigade soliton relay around \texttt{cycleOrder} starting at $\mathcal{H}_f$ ($\Delta t_{\text{hop}} = 1.28/N\text{ s}$).}{Sweeps a single traveling harmonic wave-packet cleanly around the entire perimeter of the constellation.}
+
+\sem{115}{PKT-FUS}{In-Flight Coalescence}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E7 $\cdot$ Dual: \#99 BM-SPLT}{Inverse of \texttt{\#99 BM-SPLT}: fuses all currently in-flight solitons ($\sum E_{\text{sol}}$) into a single concentrated super-soliton ($\min(1.25, 0.75\sum E_{\text{sol}})$) inbound from $\mathcal{H}_f$'s antipode onto $\mathcal{H}_f$.}{Implodes distributed transit energy along crimson convergence rays into one high-impact shock packet.}
+
+\sem{116}{PKT-WRP}{Ballistic Warp ($2.5\times$)}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E9 $\cdot$ Dual: \#100 PKT-SUS}{Inverse of \texttt{\#100 PKT-SUS}: releases any active transit suspension and multiplies the velocity of every in-flight soliton by $2.5\times$ (up to $12\times$/s).}{Snaps suspended standing-wave beads into long emerald laser streaks that strike targets almost immediately.}
+
+\sem{117}{PKT-GHS}{Adiabatic Ghosting}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#101 SUP-AMP}{Inverse of \texttt{\#101 SUP-AMP}: converts every currently in-flight soliton into a dotted, non-perturbing adiabatic ghost wave ($\text{phantom} \leftarrow \text{true}$).}{Preserves the acoustic Resonz wake of active packets while canceling their impending energy/phase impact at receivers.}
+
+\sem{118}{PKT-CHI}{In-Flight Chiral Flip}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E1 $\cdot$ Dual: \#102 SYM-EXG}{Mid-transit spinor inversion: flips $\chi_k \leftarrow -\chi_k$ (and teal $\leftrightarrow$ orange color polarity) on all packets currently in flight without altering node chiralities $\chi_j$.}{Flips the chiral sideband of in-flight wave-packets mid-journey.}
+
+\sem{119}{FDN-RAD}{Cavern Radiative Flush}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#103 MED-ANH}{Smooth radiative cooling ($\text{fdnFlushTimer} \leftarrow 2.0\,\tau$): bleeds $45\%$ of working $E_{\text{rot},j}$ across all $N$ open horizons into a lush, high-shimmer polychordal Cavern FDN bloom.}{Transforms excess kinetic heat into spacious architectural reverberation.}
+
+\sem{120}{E-DIST}{Zero-Sum Distribute}{M3 $\cdot$ +SHIFT $\cdot$ Subgraph $\cdot$ E4 $\cdot$ Dual: \#104 / Conj: \#104}{Thermodynamic dual of \texttt{\#104 E-SIPH} ($\sum E = \text{const}$): donates $75\%$ of $(E_f - 0.10)_+$ from $\mathcal{H}_f$ equally across all coupled outgoing neighbors ($A_{fj} > 0.08$).}{Streams emerald gift beads outward; launched autonomously as a Tier-2 symbiotic soliton toward needy allies, and produced via Andreev reflection of \texttt{E-SIPH} off \texttt{\#56}!}
+
+\sem{121}{BLZ-DST}{Boltzmann Profile}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E3 $\cdot$ Dual: \#105 E-EQUIP}{Canonical ensemble energy distribution (Ludwig Boltzmann, 1868): redistributes $\sum_j E_{\text{rot},j}$ across unsealed nodes proportional to $e^{-0.55\,r_j}$.}{Concentrates warm free energy in low fundamental bass anchors while cooling high upper partials at constant total energy.}
+
+\sem{122}{CRS-GLB}{Global Crystallization}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E3 $\cdot$ Dual: \#106 CRS-LOC}{Manifold escalation of \texttt{\#106}: converts $55\%$ of working $E_{\text{rot},j}$ across all $N$ horizons into permanent $+0.42 \times 0.55\,E_j$ irreducible mass $M_{\text{irr},j}$.}{Simultaneously expands all $N$ Kerr shadows and hexagonal amber accretion rings, arming the entire swarm with high $M_{\text{irr}}$ agency capital.}
+
+\sem{123}{HWK-GLB}{Global Hawking Ringdown}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#107 HWK-LOC}{Manifold escalation of \texttt{\#107}: evaporates $M_{\text{irr},j} \to 0$ across all $N$ horizons sequentially ($60\text{ ms}$ stagger), returning $+0.38\,M_{\text{irr},j}$ to $E_{\text{rot},j}$.}{Produces a shimmering $N$-voice stereo cryogenic ringdown choir and bursts radial cyan Hawking jets from every horizon.}
+
+\sem{124}{PIZ-SPK}{Piezoelectric Wrapping}{M3 $\cdot$ +SHIFT $\cdot$ Subgraph $\cdot$ E8 $\cdot$ Dual: \#108 FIS-SAT}{Named after Jacques and Pierre Curie's piezoelectricity (1880): arms a $4.5\,\tau$ crystal field across $\{j : j=f \lor \allowbreak A_{fj}>0.12\}$ where every $2\pi$ rotary phase wrap pings a crisp $2 f_0$ crystal spike and radial cyan spark.}{Transduces continuous rotary phase velocity directly into an audible polyrhythmic geiger-crystal pulse train.}
+
+\sem{125}{LAP-TOM}{Eigenstate Tomography}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E6 $\cdot$ Dual: \#109 MRG-BIN}{Non-destructive network spectroscopy: logs active $N$, pinning topology, `graphTopo`, Berry flux, Bloch winding $m$, global $R$, and every node's degree $\sum_k A_{jk}$, $\phi_j$, $E_j$, $M_{\text{irr},j}$, and $\chi_j$, paired with a $360^\circ$ radar sonar sweep and $N$-voice stereo arpeggio.}{Provides complete audible and numerical observability of the live fiber-bundle state.}
+
+\sem{126}{WRT-A}{Write Boundary Reg A}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E0 $\cdot$ Dual: \#110 RCL-A}{Holographic boundary encoding into Register~A: snapshots $(N,\allowbreak s_j,\allowbreak \phi_j,\allowbreak \phi_{\text{out},j},\allowbreak x_j,\allowbreak y_j,\allowbreak \text{pan}_j,\allowbreak \Omega_j,\allowbreak \chi_j,\allowbreak r_j,\allowbreak E_j,\allowbreak w_j,\allowbreak M_{\text{irr},j},\allowbreak A_{ij},\allowbreak \alpha_{ij})$ into \texttt{hologramA}.}{Streams teal ghost rings from all $N$ horizons into the upper-left \texttt{REG A} constellation mini-map.}
+
+\sem{127}{WRT-B}{Write Boundary Reg B}{M3 $\cdot$ +SHIFT $\cdot$ Global $\cdot$ E2 $\cdot$ Dual: \#111 RCL-B}{Holographic boundary encoding into Register~B: snapshots the complete variable-$N$ state tuple into \texttt{hologramB}.}{Streams violet ghost rings from all $N$ horizons into the upper-right \texttt{REG B} constellation mini-map, completing the 128-operator topological semaphore algebra.}
+
+% =====================================================================
+% REFERENCES
+% =====================================================================
+\vspace{0.8em}
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{0.24em}
+
+\bibitem{formalism2026}
+Georgiev, A. B. \textit{Topological Autopoiesis, Epistemic Mass, and Stochastic Transduction} (and companion formalism on rotary phase-locking and two-dimensional choice geometry). Zenodo (2026). \url{https://doi.org/10.5281/zenodo.24203662}.
+
+\bibitem{lensethirring1918}
+Lense, J. \& Thirring, H. \"Uber den Einfluss der Eigenrotation der Zentralk\"orper auf die Bewegung der Planeten und Monde nach der Einsteinschen Gravitationstheorie. \textit{Physikalische Zeitschrift} \textbf{19}, 156--163 (1918).
+
+\bibitem{kerr1963}
+Kerr, R. P. Gravitational field of a spinning mass as an example of algebraically special metrics. \textit{Physical Review Letters} \textbf{11}(5), 237--238 (1963). \url{https://doi.org/10.1103/PhysRevLett.11.237}.
+
+\bibitem{penrose1969}
+Penrose, R. Gravitational collapse: The role of general relativity. \textit{Rivista del Nuovo Cimento} \textbf{1} (Numero Speziale), 252--276 (1969).
+
+\bibitem{zeldovich1971}
+Zel'dovich, Ya. B. Generation of waves by a rotating body. \textit{JETP Letters} \textbf{14}, 180--181 (1971).
+
+\bibitem{christodoulou1970}
+Christodoulou, D. Reversible and irreversible transformations in black-hole physics. \textit{Physical Review Letters} \textbf{25}(22), 1596--1597 (1970). \url{https://doi.org/10.1103/PhysRevLett.25.1596}.
+
+\bibitem{christodoulouruffini1971}
+Christodoulou, D. \& Ruffini, R. Reversible transformations of a charged black hole. \textit{Physical Review D} \textbf{4}(12), 3552--3555 (1971). \url{https://doi.org/10.1103/PhysRevD.4.3552}.
+
+\bibitem{bekenstein1973}
+Bekenstein, J. D. Black holes and entropy. \textit{Physical Review D} \textbf{7}(8), 2333--2346 (1973). \url{https://doi.org/10.1103/PhysRevD.7.2333}.
+
+\bibitem{hawking1975}
+Hawking, S. W. Particle creation by black holes. \textit{Communications in Mathematical Physics} \textbf{43}(3), 199--220 (1975). \url{https://doi.org/10.1007/BF02345020}.
+
+\bibitem{friston2010}
+Friston, K. The free-energy principle: A unified brain theory? \textit{Nature Reviews Neuroscience} \textbf{11}(2), 127--138 (2010). \url{https://doi.org/10.1038/nrn2787}.
+
+\bibitem{unruh1981}
+Unruh, W. G. Experimental black-hole evaporation? \textit{Physical Review Letters} \textbf{46}(21), 1351--1353 (1981). \url{https://doi.org/10.1103/PhysRevLett.46.1351}.
+
+\bibitem{torres2017}
+Torres, T., Patrick, S., Coutant, A., Richartz, M., Tedford, E. W. \& Weinfurtner, S. Rotational superradiant scattering in a vortex flow. \textit{Nature Physics} \textbf{13}, 833--836 (2017). \url{https://doi.org/10.1038/nphys4151}.
+
+\bibitem{svancara2024}
+\v{S}van\v{c}ara, P., Smaniotto, P., Solidoro, L., MacDonald, J. F., Patrick, S., Gregory, R., Barenghi, C. F. \& Weinfurtner, S. Rotating curved spacetime signatures from a giant quantum vortex. \textit{Nature} \textbf{628}, 66--70 (2024). \url{https://doi.org/10.1038/s41586-024-07176-8}.
+
+\bibitem{onsager1949}
+Onsager, L. Statistical hydrodynamics. \textit{Il Nuovo Cimento} \textbf{6}(Suppl.~2), 279--287 (1949).
+
+\bibitem{feynman1955}
+Feynman, R. P. Application of quantum mechanics to liquid helium. \textit{Progress in Low Temperature Physics} \textbf{1}, 17--53 (1955).
+
+\bibitem{anderson1966}
+Anderson, P. W. Considerations on the flow of superfluid helium. \textit{Reviews of Modern Physics} \textbf{38}(2), 298--310 (1966).
+
+\bibitem{kelvin1880}
+Thomson, W. (Lord Kelvin). Vibrations of a columnar vortex. \textit{Philosophical Magazine} \textbf{10}(60), 155--168 (1880).
+
+\bibitem{young1804}
+Young, T. The Bakerian Lecture: Experiments and calculations relative to physical optics. \textit{Philosophical Transactions of the Royal Society of London} \textbf{94}, 1--16 (1804). \url{https://doi.org/10.1098/rstl.1804.0001}.
+
+\bibitem{fresnel1826}
+Fresnel, A.-J. M\'emoire sur la diffraction de la lumi\`ere. \textit{M\'emoires de l'Acad\'emie Royale des Sciences de l'Institut de France} \textbf{5}, 339--475 (submitted 1818; published 1826).
+
+\bibitem{born1926}
+Born, M. Zur Quantenmechanik der Sto\ss{}vorg\"ange. \textit{Zeitschrift f\"ur Physik} \textbf{37}, 863--867 (1926).
+
+\bibitem{dirac1928}
+Dirac, P. A. M. The quantum theory of the electron. \textit{Proceedings of the Royal Society of London A} \textbf{117}(778), 610--624 (1928). \url{https://doi.org/10.1098/rspa.1928.0023}.
+
+\bibitem{dirac1930}
+Dirac, P. A. M. \textit{The Principles of Quantum Mechanics} (Clarendon Press, Oxford, 1930).
+
+\bibitem{hbt1956}
+Hanbury Brown, R. \& Twiss, R. Q. Correlation between photons in two coherent beams of light. \textit{Nature} \textbf{177}, 27--29 (1956). \url{https://doi.org/10.1038/177027a0}.
+
+\bibitem{feynman1948}
+Feynman, R. P. Space-time approach to non-relativistic quantum mechanics. \textit{Reviews of Modern Physics} \textbf{20}(2), 367--387 (1948).
+
+\bibitem{couder2005}
+Couder, Y., Proti\`ere, S., Fort, E. \& Boudaoud, A. Walking and orbiting droplets. \textit{Nature} \textbf{437}, 208 (2005).
+
+\bibitem{couderfort2006}
+Couder, Y. \& Fort, E. Single-particle diffraction and interference at a macroscopic scale. \textit{Physical Review Letters} \textbf{97}(15), 154101 (2006). \url{https://doi.org/10.1103/PhysRevLett.97.154101}.
+
+\bibitem{witten1995}
+Witten, E. String theory dynamics in various dimensions. \textit{Nuclear Physics B} \textbf{443}(1--2), 85--126 (1995).
+
+\bibitem{witten1996}
+Witten, E. Bound states of strings and $p$-branes. \textit{Nuclear Physics B} \textbf{460}(2), 335--350 (1996).
+
+\bibitem{heisenberg1927}
+Heisenberg, W. \"Uber den anschaulichen Inhalt der quantentheoretischen Kinematik und Mechanik. \textit{Zeitschrift f\"ur Physik} \textbf{43}, 172--198 (1927).
+
+\bibitem{nyquist1928}
+Nyquist, H. Certain topics in telegraph transmission theory. \textit{Transactions of the American Institute of Electrical Engineers} \textbf{47}(2), 617--644 (1928).
+
+\bibitem{gabor1946}
+Gabor, D. Theory of communication. \textit{Journal of the Institution of Electrical Engineers --- Part III} \textbf{93}(26), 429--457 (1946).
+
+\bibitem{gibson1979}
+Gibson, J. J. \textit{The Ecological Approach to Visual Perception} (Houghton Mifflin, Boston, 1979).
+
+\bibitem{mccartney2002}
+McCartney, J. Rethinking the computer music language: SuperCollider. \textit{Computer Music Journal} \textbf{26}(4), 61--68 (2002).
+
+\bibitem{scintillator2020}
+Nihlen, L. \textit{et al.} Scintillator: A Vulkan video synthesis server and Quark extension for SuperCollider (2020).
+
+\bibitem{abrikosov1957}
+Abrikosov, A. A. On the magnetic properties of superconductors of the second group. \textit{Soviet Physics JETP} \textbf{5}(6), 1174--1182 (1957).
+
+\bibitem{kirchhoff1876}
+Kirchhoff, G. \textit{Vorlesungen \"uber mathematische Physik: Mechanik} (Teubner, Leipzig, 1876).
+
+\bibitem{bjerknes1906}
+Bjerknes, V. \textit{Fields of Force} (Columbia University Press, New York, 1906).
+
+\bibitem{einsteinrosen1935}
+Einstein, A. \& Rosen, N. The particle problem in the general theory of relativity. \textit{Physical Review} \textbf{48}(1), 73--77 (1935). \url{https://doi.org/10.1103/PhysRev.48.73}.
+
+\bibitem{vogel1979}
+Vogel, H. A better way to construct the sunflower head. \textit{Mathematical Biosciences} \textbf{44}(3--4), 179--189 (1979).
+
+\bibitem{chladni1787}
+Chladni, E. F. F. \textit{Entdeckungen \"uber die Theorie des Klanges} (Weidmanns Erben und Reich, Leipzig, 1787).
+
+\bibitem{wiener1948}
+Wiener, N. \textit{Cybernetics: Or Control and Communication in the Animal and the Machine} (MIT Press, Cambridge, MA, 1948).
+
+\bibitem{ashby1952}
+Ashby, W. R. \textit{Design for a Brain} (Chapman \& Hall, London, 1952).
+
+\bibitem{maturanavarela1980}
+Maturana, H. R. \& Varela, F. J. \textit{Autopoiesis and Cognition: The Realization of the Living} (D.~Reidel, Dordrecht, 1980; orig.\ \textit{De M\'aquinas y Seres Vivos}, Santiago, 1972).
+
+\bibitem{winfree1967}
+Winfree, A. T. Biological rhythms and the behavior of populations of coupled oscillators. \textit{Journal of Theoretical Biology} \textbf{16}(1), 15--42 (1967).
+
+\bibitem{kuramoto1975}
+Kuramoto, Y. Self-entrainment of a population of coupled non-linear oscillators. \textit{Lecture Notes in Physics} \textbf{39}, 420--422 (Springer, Berlin, 1975). \url{https://doi.org/10.1007/BFB0013365}.
+
+\bibitem{sakaguchi1986}
+Sakaguchi, H. \& Kuramoto, Y. A soluble active rotator model showing phase transitions via mutual entrainment. \textit{Progress of Theoretical Physics} \textbf{76}(3), 576--581 (1986).
+
+\bibitem{kuramotobattogtokh2002}
+Kuramoto, Y. \& Battogtokh, D. Coexistence of coherence and incoherence in nonlocally coupled phase oscillators. \textit{Nonlinear Phenomena in Complex Systems} \textbf{5}(4), 380--385 (2002).
+
+\bibitem{wattsstrogatz1998}
+Watts, D. J. \& Strogatz, S. H. Collective dynamics of `small-world' networks. \textit{Nature} \textbf{393}, 440--442 (1998). \url{https://doi.org/10.1038/30918}.
+
+\bibitem{hatanonelson1996}
+Hatano, N. \& Nelson, D. R. Localization transitions in non-Hermitian quantum mechanics. \textit{Physical Review Letters} \textbf{77}(3), 570--573 (1996).
+
+\bibitem{berry1984}
+Berry, M. V. Quantal phase factors accompanying adiabatic changes. \textit{Proceedings of the Royal Society of London A} \textbf{392}(1802), 45--57 (1984).
+
+\bibitem{hebb1949}
+Hebb, D. O. \textit{The Organization of Behavior: A Neuropsychological Theory} (Wiley, New York, 1949).
+
+\bibitem{andreev1964}
+Andreev, A. F. The thermal conductivity of the intermediate state in superconductors. \textit{Soviet Physics JETP} \textbf{19}(5), 1228--1231 (1964).
+
+\bibitem{bloch1929}
+Bloch, F. \"Uber die Quantenmechanik der Elektronen in Kristallgittern. \textit{Zeitschrift f\"ur Physik} \textbf{52}(7--8), 555--600 (1929).
+
+\bibitem{loschmidt1876}
+Loschmidt, J. \"Uber den Zustand des W\"armegleichgewichtes eines Systems von K\"orpern mit R\"ucksicht auf die Schwerkraft. \textit{Sitzungsberichte der Akademie der Wissenschaften in Wien} \textbf{73}, 128--142 (1876).
+
+\bibitem{arnold1961}
+Arnold, V. I. Small denominators. I. Mapping the circle onto itself. \textit{Izvestiya Rossiiskoi Akademii Nauk.\ Seriya Matematicheskaya} \textbf{25}(1), 21--86 (1961).
+
+\bibitem{thooft1993}
+'t~Hooft, G. Dimensional reduction in quantum gravity. Preprint \texttt{arXiv:gr-qc/9310026} (1993).
+
+\bibitem{susskind1995}
+Susskind, L. The world as a hologram. \textit{Journal of Mathematical Physics} \textbf{36}(11), 6377--6396 (1995). \url{https://doi.org/10.1063/1.531249}.
+
+\bibitem{hamilton1834}
+Hamilton, W. R. On a general method in dynamics. \textit{Philosophical Transactions of the Royal Society of London} \textbf{124}, 247--308 (1834).
+
+\end{thebibliography}
+
+\end{document}
+% === END OF CHUNK 3 OF 3 ===

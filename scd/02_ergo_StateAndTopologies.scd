@@ -43,7 +43,7 @@ phrygianDegs = [
 ];
 
 ~ergoPitchSpecForStep = { |step|
-	var st       = step.round.asInteger;
+	var st       = step.round.asInteger.clip(-4, 11);
 	var degIdx   = st.mod(8);
 	var blockOct = (st / 8.0).floor.asInteger;
 	var deg      = phrygianDegs[degIdx];
@@ -57,6 +57,43 @@ phrygianDegs = [
 		ratioStr: if(blockOct == 0) { deg[\str] } { ratio.round(0.01).asString },
 		defSpin:  deg[\spin]
 	);
+};
+
+// Keeps the active Deque's Phrygian pitch window centered around the canonical
+// E2..C4 equator (within [-4..11] = E1..D5) so asymmetric push/pop conveyors
+// (e.g. +Back coupled with -Front) can never drift into clipped high pitches.
+~ergoNormalizeDequePitches = {
+	if(~ergoLattice.notNil and: { ~ergoLattice.nodes.notNil } and: { ~ergoLattice.nodes.size > 0 }) {
+		var nodes      = ~ergoLattice.nodes;
+		var n          = nodes.size;
+		var splitIdx   = (n / 2.0).ceil.asInteger;
+		var canonStart = 4 - splitIdx;
+		var maxTilt    = if((n <= 3) or: { n >= 16 }) { 0 } { 1 };
+		var minStart   = (canonStart - maxTilt).max(-4);
+		var maxStart   = (canonStart + maxTilt).min(12 - n);
+		var order      = Array.series(n, 0, 1).sort({ |a, b|
+			var sa = nodes[a][\pitchStep] ? a;
+			var sb = nodes[b][\pitchStep] ? b;
+			if(sa == sb) { a < b } { sa < sb };
+		});
+		var rawStart   = nodes[order[0]][\pitchStep] ? canonStart;
+		var startStep  = rawStart.clip(minStart, maxStart);
+
+		order.do { |nodeIdx, rank|
+			var nd      = nodes[nodeIdx];
+			var tgtStep = startStep + rank;
+			if(nd[\pitchStep] != tgtStep) {
+				var ps      = ~ergoPitchSpecForStep.value(tgtStep);
+				var hasProj = (nd.mods.notNil) and: { (nd.mods[\projection] ? 0.0) > 0.0 };
+				var projMul = if(hasProj) {
+					(nd.formRatio / (nd.baseRatio.max(0.0625))).clip(0.25, 4.0);
+				} { 1.0 };
+				nd[\pitchStep] = ps[\step];
+				nd.baseRatio   = ps[\ratio];
+				nd.formRatio   = (ps[\ratio] * projMul).clip(0.25, 16.0);
+			};
+		};
+	};
 };
 
 ~ergoRelabelNodes = {
@@ -665,9 +702,16 @@ buildGraphForSpec = { |spec, modeSym|
 	if(~ergoLattice.notNil and: { ~ergoState.notNil }) {
 		var nodes  = ~ergoLattice.nodes;
 		var n      = nodes.size;
-		var fIdx   = (~ergoLattice.focusNode ? 0).clip(0, n - 1);
-		var winOff = (fIdx - 3).clip(0, (n - 8).max(0));
+		var fIdx   = (~ergoLattice.focusNode ? 0).clip(0, (n - 1).max(0));
+		var maxOff = (n - 8).max(0);
+		var curOff = (~ergoState[\faderWinOff] ? 0).clip(0, maxOff);
+		var winOff = if(fIdx < curOff) {
+			fIdx;
+		} {
+			if(fIdx > (curOff + 7)) { (fIdx - 7).clip(0, maxOff) } { curOff };
+		};
 
+		~ergoState[\faderWinOff] = winOff;
 		~ergoState.spins = nodes.collect({ |nd| nd.spinTarget }).asArray;
 		~ergoFaderSpecs[15][\hi] = (n - 1).max(1).asFloat;
 
@@ -705,6 +749,19 @@ buildGraphForSpec = { |spec, modeSym|
 	~ergoState.focusSelect = wrapped;
 	~ergoSyncFaderSpecs.value;
 	if(~ergoSyncPadLeds.notNil) { ~ergoSyncPadLeds.value(false) };
+};
+
+~ergoNudgeFocusSpin = { |delta|
+	if(~ergoLattice.notNil and: { ~ergoLattice.nodes.notNil } and: { ~ergoLattice.nodes.size > 0 }) {
+		var nodes   = ~ergoLattice.nodes;
+		var n       = nodes.size;
+		var fIdx    = (~ergoLattice.focusNode ? 0).clip(0, n - 1);
+		var nd      = nodes[fIdx];
+		var newSpin = ((nd.spinTarget ? 0.5) + delta).clip(0.05, 1.00);
+		nd.spinTarget = newSpin;
+		~ergoSyncFaderSpecs.value;
+		newSpin;
+	};
 };
 
 ~ergoSetGpuRegime = { |rIdx|
@@ -832,7 +889,9 @@ animateLayoutTransition = { |targetTopoIdx, durSec = 0.34|
 	} {
 		var isFront = (side == \front);
 		var parent  = if(isFront) { nodes.first } { nodes.last };
-		var newStep = (parent[\pitchStep] ? 0) + (if(isFront) { -1 } { 1 });
+		var minStep = nodes.collect({ |nd, k| nd[\pitchStep] ? k }).minItem;
+		var maxStep = nodes.collect({ |nd, k| nd[\pitchStep] ? k }).maxItem;
+		var newStep = if(isFront) { minStep - 1 } { maxStep + 1 };
 		var newNode = ~ergoMakeNode.value(if(isFront) { 0 } { nOld }, newStep, parent.x, parent.y, parent);
 		var baseE2  = (~ergoState.fundMidi + 12).midicps;
 
@@ -850,6 +909,7 @@ animateLayoutTransition = { |targetTopoIdx, durSec = 0.34|
 			nodes.add(newNode);
 		};
 
+		~ergoNormalizeDequePitches.value;
 		~ergoRelabelNodes.value;
 		if(~ergoSpawnNodeSynth.notNil)    { ~ergoSpawnNodeSynth.value(newNode) };
 		if(~ergoSyncAllNodeSynths.notNil) { ~ergoSyncAllNodeSynths.value };
@@ -919,6 +979,7 @@ animateLayoutTransition = { |targetTopoIdx, durSec = 0.34|
 			nd.iceTargetNode = (if(isFront) { nd.iceTargetNode - 1 } { nd.iceTargetNode }).clip(0, nNew - 1);
 		};
 
+		~ergoNormalizeDequePitches.value;
 		~ergoRelabelNodes.value;
 		if(~ergoSyncAllNodeSynths.notNil) { ~ergoSyncAllNodeSynths.value };
 		if((~ergoLattice[\graphTopo] ? \native) == \wormhole) { ~ergoLattice[\wormholeEdges] = nil };

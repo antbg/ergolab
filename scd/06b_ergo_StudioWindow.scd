@@ -134,6 +134,7 @@ buildStudioGUI = {
 		.string_("N: 8  |  COH R: 62.0%  |  m: 0  |  1τ: 4.4s  |  c_s: 1.21  |  SOL: 0");
 
 	topoMenu = PopUpMenu(topBar)
+		.canFocus_(false)
 		.items_(["Topo: Bilayer", "Topo: Hub & Spoke", "Topo: Abrikosov", "Topo: Golden Spiral"])
 		.font_(fontMonoSm)
 		.background_(hexCol.value("#162032"))
@@ -143,6 +144,7 @@ buildStudioGUI = {
 
 	// Native Auto button (persists across UI 100%/125%/150% rebuilds & syncs with 08)
 	btnAuto = Button(topBar)
+		.canFocus_(false)
 		.states_([
 			["Auto: OFF",  hexCol.value("#cbd5e1"), hexCol.value("#1e293b")],
 			["Auto: LIVE", hexCol.value("#090c12"), hexCol.value("#fbbf24")]
@@ -161,6 +163,7 @@ buildStudioGUI = {
 
 	regimeBtns = ["1:Lattice", "2:Cymatic", "3A:Static", "3B:Retard"].collect { |lbl, rIdx|
 		Button(topBar)
+			.canFocus_(false)
 			.states_([
 				[lbl, hexCol.value("#cbd5e1"), hexCol.value("#1e293b")],
 				[lbl, Color.white, hexCol.value("#0d9488")]
@@ -171,6 +174,7 @@ buildStudioGUI = {
 	};
 
 	scaleMenu = PopUpMenu(topBar)
+		.canFocus_(false)
 		.items_(["UI 100%", "UI 125%", "UI 150%"])
 		.font_(fontMonoSm)
 		.background_(hexCol.value("#1e293b"))
@@ -185,6 +189,7 @@ buildStudioGUI = {
 		});
 
 	btnVk = Button(topBar)
+		.canFocus_(false)
 		.states_([
 			["Quit Vk", hexCol.value("#fecdd3"), hexCol.value("#881337")],
 			["Boot Vk", hexCol.value("#99f6e4"), hexCol.value("#115e59")]
@@ -206,6 +211,7 @@ buildStudioGUI = {
 		});
 
 	btnStopAll = Button(topBar)
+		.canFocus_(false)
 		.states_([["Stop All", hexCol.value("#fee2e2"), hexCol.value("#450a0a")]])
 		.font_(fontMonoSm)
 		.action_({ if(~ergoCleanup.notNil) { ~ergoCleanup.value } });
@@ -438,6 +444,7 @@ buildStudioGUI = {
 	deckBar = View(win).background_(hexCol.value("#0d1118")).fixedHeight_((34 * s).round.asInteger);
 
 	d1Menu = PopUpMenu(deckBar)
+		.canFocus_(false)
 		.items_(["D1: M0 HOT CUE (Core)", "D1: M1 PAD FX (Graph)", "D1: M2 BEAT JMP (Phase)", "D1: M3 SAMPLER (Soliton)"])
 		.font_(fontMonoSm)
 		.background_(hexCol.value("#122326"))
@@ -446,31 +453,37 @@ buildStudioGUI = {
 		.action_({ |m| if(~ergoSetDeckMode.notNil) { ~ergoSetDeckMode.value(0, m.value, false, nil) } });
 
 	btnPopF = Button(deckBar)
+		.canFocus_(false)
 		.font_(fontMonoSm)
 		.toolTip_("Deck 1 CUE (Key ,): Pop -1 Autopoiet from Deque FRONT (Low/Inner boundary)")
 		.action_({ if(~ergoPopDeque.notNil) { ~ergoPopDeque.value(\front) } });
 
 	btnPushF = Button(deckBar)
+		.canFocus_(false)
 		.font_(fontMonoSm)
 		.toolTip_("Deck 1 PLAY (Key .): Push +1 Autopoiet onto Deque FRONT (Low/Inner boundary)")
 		.action_({ if(~ergoPushDeque.notNil) { ~ergoPushDeque.value(\front) } });
 
 	btnDequeN = Button(deckBar)
+		.canFocus_(false)
 		.font_(fontMonoSm)
 		.toolTip_("Click (or SHIFT+CUE / Key 0) to Reset Deque to Canonical N = 8 (E2..C4)")
 		.action_({ if(~ergoResetDequeTo8.notNil) { ~ergoResetDequeTo8.value } });
 
 	btnWinPrev = Button(deckBar)
+		.canFocus_(false)
 		.font_(fontMonoSm)
 		.toolTip_("Shift 8-Spin-Knob Bank Toward Deque Front (SHIFT + D1 PLAY)")
 		.action_({ shiftKnobWindow.value(-1) });
 
 	btnWinNext = Button(deckBar)
+		.canFocus_(false)
 		.font_(fontMonoSm)
 		.toolTip_("Shift 8-Spin-Knob Bank Toward Deque Back (SHIFT + D2 PLAY)")
 		.action_({ shiftKnobWindow.value(1) });
 
 	btnBank = Button(deckBar)
+		.canFocus_(false)
 		.states_([
 			["BANK I: PRIMARY [1-16]", hexCol.value("#e2e8f0"), hexCol.value("#1e293b")],
 			["BANK II: +SHIFT [17-32]", hexCol.value("#0a0c10"), hexCol.value("#fbbf24")]
@@ -486,16 +499,19 @@ buildStudioGUI = {
 		});
 
 	btnPopB = Button(deckBar)
+		.canFocus_(false)
 		.font_(fontMonoSm)
 		.toolTip_("Deck 2 CUE (Key -): Pop -1 Autopoiet from Deque BACK (High/Outer boundary)")
 		.action_({ if(~ergoPopDeque.notNil) { ~ergoPopDeque.value(\back) } });
 
 	btnPushB = Button(deckBar)
+		.canFocus_(false)
 		.font_(fontMonoSm)
 		.toolTip_("Deck 2 PLAY (Key =): Push +1 Autopoiet onto Deque BACK (High/Outer boundary)")
 		.action_({ if(~ergoPushDeque.notNil) { ~ergoPushDeque.value(\back) } });
 
 	d2Menu = PopUpMenu(deckBar)
+		.canFocus_(false)
 		.items_(["D2: M0 HOT CUE (Core)", "D2: M1 PAD FX (Graph)", "D2: M2 BEAT JMP (Phase)", "D2: M3 SAMPLER (Soliton)"])
 		.font_(fontMonoSm)
 		.background_(hexCol.value("#191b2e"))
@@ -575,6 +591,7 @@ buildStudioGUI = {
 	padGrid = View(win).background_(hexCol.value("#0e121a")).fixedHeight_((76 * s).round.asInteger);
 	padButtons = Array.fill(16, { |slotIdx|
 		Button(padGrid)
+			.canFocus_(false)
 			.font_(fontMonoSm)
 			.action_({ |btn, mod|
 				var sh    = if((~ergoState.padBank == 1) or: { mod.notNil and: { mod.isShift } }) { 16 } { 0 };
@@ -756,24 +773,51 @@ buildStudioGUI = {
 	};
 
 	// ---------------------------------------------------------------------
-	// 7. KEYBOARD SHORTCUTS (AUTONOMY [A], FOCUS, DEQUE, TOPO, REGIME, MODES)
+	// 7. KEYBOARD SHORTCUTS (AUTONOMY [A], FOCUS [ ] / ← →, SPIN ↑ ↓, DEQUE, TOPO, REGIME, MODES)
 	// ---------------------------------------------------------------------
-	win.view.keyDownAction = { |v, char, mod, unicode, keycode|
-		if(mod.isShift) {
+	win.view.keyDownAction = { |v, char, mod, unicode, keycode, key|
+		var isShift  = mod.notNil and: { mod.isShift };
+		var isLeft   = (char == $[) or: {
+			if(key.notNil) { key == QKey.left }  { (keycode == 37) or: { keycode == 123 } or: { unicode == 16rF702 } }
+		};
+		var isRight  = (char == $]) or: {
+			if(key.notNil) { key == QKey.right } { (keycode == 39) or: { keycode == 124 } or: { unicode == 16rF703 } }
+		};
+		var isUp     = if(key.notNil) { key == QKey.up }   { (keycode == 38) or: { keycode == 126 } or: { unicode == 16rF700 } };
+		var isDown   = if(key.notNil) { key == QKey.down } { (keycode == 40) or: { keycode == 125 } or: { unicode == 16rF701 } };
+		var spinStep = if(isShift) { 0.01 } { 0.04 };
+
+		if(isShift) {
 			~ergoShiftMask = ~ergoShiftMask.bitOr(4);
 			if(~ergoUpdateShiftBank.notNil) { ~ergoUpdateShiftBank.value };
 		};
-		if((char == $a) or: { char == $A })     { if(~ergoToggleAutonomy.notNil) { ~ergoToggleAutonomy.value } };
-		if((char == $[) or: { keycode == 123 }) { ~ergoSetFocusNode.value(~ergoLattice.focusNode - 1) };
-		if((char == $]) or: { keycode == 124 }) { ~ergoSetFocusNode.value(~ergoLattice.focusNode + 1) };
-		if((char == $,) or: { char == $< })     { if(~ergoPopDeque.notNil)  { ~ergoPopDeque.value(\front) } };
-		if((char == $.) or: { char == $> })     { if(~ergoPushDeque.notNil) { ~ergoPushDeque.value(\front) } };
-		if((char == $-) or: { char == $_ })     { if(~ergoPopDeque.notNil)  { ~ergoPopDeque.value(\back) } };
-		if((char == $=) or: { char == $+ })     { if(~ergoPushDeque.notNil) { ~ergoPushDeque.value(\back) } };
-		if(char == $0)                          { if(~ergoResetDequeTo8.notNil) { ~ergoResetDequeTo8.value } };
-		if((char == $t) or: { char == $T })     { ~ergoSetTopology.value((~ergoState[\activeTopology] ? 0) + 1) };
-		if((char == $g) or: { char == $G })     { ~ergoSetGpuRegime.value((~ergoState.activeRegime ? 0) + 1) };
-		if((char >= $1) and: { char <= $4 } and: { ~ergoSetDeckMode.notNil }) {
+		if((char == $a) or: { char == $A }) { if(~ergoToggleAutonomy.notNil) { ~ergoToggleAutonomy.value } };
+		if(isLeft) {
+			~ergoSetFocusNode.value((~ergoLattice.focusNode ? 0) - 1);
+			syncDequeControls.value(false);
+			radarView.refresh; faderView.refresh; logStrip.refresh;
+		};
+		if(isRight) {
+			~ergoSetFocusNode.value((~ergoLattice.focusNode ? 0) + 1);
+			syncDequeControls.value(false);
+			radarView.refresh; faderView.refresh; logStrip.refresh;
+		};
+		if(isUp) {
+			if(~ergoNudgeFocusSpin.notNil) { ~ergoNudgeFocusSpin.value(spinStep) };
+			radarView.refresh; faderView.refresh;
+		};
+		if(isDown) {
+			if(~ergoNudgeFocusSpin.notNil) { ~ergoNudgeFocusSpin.value(spinStep.neg) };
+			radarView.refresh; faderView.refresh;
+		};
+		if((char == $,) or: { char == $< }) { if(~ergoPopDeque.notNil)  { ~ergoPopDeque.value(\front) } };
+		if((char == $.) or: { char == $> }) { if(~ergoPushDeque.notNil) { ~ergoPushDeque.value(\front) } };
+		if((char == $-) or: { char == $_ }) { if(~ergoPopDeque.notNil)  { ~ergoPopDeque.value(\back) } };
+		if((char == $=) or: { char == $+ }) { if(~ergoPushDeque.notNil) { ~ergoPushDeque.value(\back) } };
+		if(char == $0)                      { if(~ergoResetDequeTo8.notNil) { ~ergoResetDequeTo8.value } };
+		if((char == $t) or: { char == $T }) { ~ergoSetTopology.value((~ergoState[\activeTopology] ? 0) + 1) };
+		if((char == $g) or: { char == $G }) { ~ergoSetGpuRegime.value((~ergoState.activeRegime ? 0) + 1) };
+		if(char.notNil and: { char >= $1 } and: { char <= $4 } and: { ~ergoSetDeckMode.notNil }) {
 			var mIdx = char.ascii - $1.ascii;
 			~ergoSetDeckMode.value(0, mIdx, false, nil);
 			~ergoSetDeckMode.value(1, mIdx, false, nil);
@@ -781,7 +825,7 @@ buildStudioGUI = {
 	};
 
 	win.view.keyUpAction = { |v, char, mod|
-		if(mod.isShift.not and: { (~ergoShiftMask.bitAnd(4)) > 0 }) {
+		if((mod.isNil or: { mod.isShift.not }) and: { (~ergoShiftMask.bitAnd(4)) > 0 }) {
 			~ergoShiftMask = ~ergoShiftMask.bitAnd(4.bitNot);
 			if(~ergoUpdateShiftBank.notNil) { ~ergoUpdateShiftBank.value };
 		};
@@ -853,6 +897,7 @@ buildStudioGUI = {
 	};
 
 	win.front;
+	win.view.focus(true);
 };
 
 buildStudioGUI.value;

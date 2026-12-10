@@ -1256,6 +1256,7 @@ if(~ergoLattice.isNil or: { ~ergoState.isNil }) {
 
 			if(topBar.notNil) {
 				~ergoAutoBtn = Button(topBar)
+				.canFocus_(false)
 				.states_([
 					["Auto: OFF",  hexCol.value("#cbd5e1"), hexCol.value("#1e293b")],
 					["Auto: LIVE", hexCol.value("#090c12"), hexCol.value("#fbbf24")]
@@ -1273,12 +1274,12 @@ if(~ergoLattice.isNil or: { ~ergoState.isNil }) {
 			if((~ergoAutoKeyWrapped ? false).not) {
 				~ergoBaseKeyDownAction = prevKey;
 				~ergoAutoKeyWrapped = true;
-				~ergoWin.view.keyDownAction = { |v, char, mod, unicode, keycode|
+				~ergoWin.view.keyDownAction = { |v, char, mod, unicode, keycode, key|
 					if((char == $a) or: { char == $A }) {
 						~ergoToggleAutonomy.value;
 					} {
 						if(~ergoBaseKeyDownAction.notNil) {
-							~ergoBaseKeyDownAction.value(v, char, mod, unicode, keycode);
+							~ergoBaseKeyDownAction.value(v, char, mod, unicode, keycode, key);
 						};
 					};
 				};
