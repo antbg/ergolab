@@ -121,6 +121,17 @@
     }
     .regime-btn { font-size: 10.5px; padding: 3px 8px; background: #182030; color: #cbd5e1; border-color: #2d3a52; }
     .regime-btn.active { background: #0d9488; color: #ffffff; border-color: #5eead4; }
+    .shade-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10px; padding: 3px 8px; background: #141c2b;
+      color: #cbd5e1; border: 1px solid #2d3a52; border-radius: 5px;
+      cursor: ew-resize; touch-action: none;
+    }
+    .shade-dot {
+      width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0;
+      background: linear-gradient(135deg, #22d3ee 0%, #d946ef 100%);
+      box-shadow: 0 0 6px rgba(34, 211, 238, 0.55);
+    }
     .canvas-wrap { position: relative; flex: 1 1 auto; min-width: 0; width: 100%; height: 100%; min-height: 180px; }
     .gpu-body, .radar-body { display: flex; flex: 1 1 auto; width: 100%; height: 100%; min-height: 180px; overflow: hidden; }
     .zoom-strip {
@@ -259,6 +270,10 @@
           <button data-regime="3" class="regime-btn">3B: Wormhole (Retarded)</button>
         </div>
         <div class="ctrl-cluster">
+          <button id="btnShaderShade" type="button" class="shade-pill" title="Shader Chromatic Shade Rotation [DDJ-FLX4 Left Jog Wheel]&#10;&bull; Drag Left/Right or Scroll Wheel Over Pill to Rotate Hue (0&deg;..360&deg;)&#10;&bull; Click or Double-Click to Reset to Canonical 0&deg; Palette">
+            <span id="shadeSwatchDot" class="shade-dot"></span>
+            <span id="shadeLabelTxt">SHADE 0&deg;</span>
+          </button>
           <span style="font-size:10px;color:#94a3b8">Wheel: Shader Zoom</span>
           <button id="btnExitMax" class="hidden" style="background:#9f1239;border-color:#fb7185;color:#fff">Exit Fullscreen [Esc]</button>
         </div>
@@ -372,6 +387,7 @@
     let syncZoomUI = null;
     let syncGpuZoomUI = null;
     let syncRadarZoomUI = null;
+    let syncShadeUI = null;
     let syncAudioImmediate = null;
     let syncMidiLeds = null;
     let logTelemetryEvent = null;
@@ -715,7 +731,7 @@
       { key: 'spin_6', title: 'N7 B3',  hw: 'D2 MID',     col: '#60a5fa', lo: 0.05, hi: 1.00, def: 0.52, nodeIdx: 6, fmt: v => Math.round(v * 100) + '%' },
       { key: 'spin_7', title: 'N8 C4',  hw: 'D2 LOW',     col: '#818cf8', lo: 0.05, hi: 1.00, def: 0.64, nodeIdx: 7, fmt: v => Math.round(v * 100) + '%' },
       { key: 'accretion',   title: 'INFLOW',    hw: 'TEMPO 1',    col: '#4ade80', lo: 0.10, hi: 1.20, def: 0.54, fmt: v => Math.round(v * 100) + '%' },
-      { key: 'coupling',    title: 'STIFFNESS', hw: 'L-JOG/CFX1', col: '#22d3ee', lo: 0.08, hi: 1.00, def: 0.56, fmt: v => 'c=' + v.toFixed(2) },
+      { key: 'coupling',    title: 'STIFFNESS', hw: 'CFX1',       col: '#22d3ee', lo: 0.08, hi: 1.00, def: 0.56, fmt: v => 'c=' + v.toFixed(2) },
       { key: 'torsion',     title: 'TORSION',   hw: 'R-JOG/CFX2', col: '#fb923c', lo: -1.0, hi: 1.00, def: 0.00, bipolar: true, fmt: v => (v >= 0 ? '+' : '') + (v * 12).toFixed(1) + 'st' },
       { key: 'upperGain',   title: 'UPPER REG', hw: 'CH1 FDR',    col: '#34d399', lo: 0.00, hi: 1.30, def: 0.88, fmt: v => Math.round(v * 100) + '%' },
       { key: 'lowerGain',   title: 'LOWER REG', hw: 'CH2 FDR',    col: '#10b981', lo: 0.00, hi: 1.30, def: 0.94, fmt: v => Math.round(v * 100) + '%' },
@@ -728,6 +744,7 @@
       fundMidi: 28, accretion: 0.54, coupling: 0.56, torsion: 0.00,
       upperGain: 0.88, lowerGain: 0.94, solitonGain: 0.52, cavernGain: 0.34, focusSelect: 0,
       activeRegime: 0, activeTopology: 0, radarIsoMix: 0.0, radarZoomScale: 1.0,
+      shaderHue: 0.0,
       gpuZoomNorm: 0.5, gpuUserZoom: 1.0,
       radarZoomNorm: 0.5, radarUserZoom: 1.0,
       padBank: 0, padBankLatch: false, d1Mode: 0, d2Mode: 0, d1HwOct: 0, d2HwOct: 0,
@@ -944,6 +961,18 @@
       syncFaderSpecs();
       if (syncAudioImmediate) syncAudioImmediate();
       return next;
+    }
+
+    function setShaderHue(normTurns) {
+      let h = normTurns % 1.0;
+      if (h < 0.0) h += 1.0;
+      if (h < 0.0015 || h > 0.9985) h = 0.0;
+      state.shaderHue = h;
+      if (syncShadeUI) syncShadeUI();
+    }
+
+    function nudgeShaderHue(deltaTurns) {
+      setShaderHue((state.shaderHue || 0.0) + deltaTurns);
     }
 
     function setGpuZoomNorm(normVal, snapDetent) {
@@ -4180,11 +4209,23 @@ uniform float u_seamCut;
 uniform float u_seamMer;
 uniform float u_gaugeCurl;
 uniform float u_midShim;
+uniform float u_hueShift;
 uniform vec4  u_kin[16]; // (gx, gy, phi, spin)
 uniform vec4  u_dyn[16]; // (tempVis, vis, pol, ratio)
 uniform vec4  u_hor[16]; // (epsMass, valve, satPhase, chi)
 
 out vec4 fragColor;
+
+vec3 rotateHdrHue(vec3 c, float hShift) {
+  vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+  vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+  vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+  float minC = min(q.w, q.y);
+  float d    = q.x - minC;
+  float h    = abs(q.z + (q.w - q.y) / (6.0 * d + 1.0e-7));
+  vec3 pOut  = abs(fract(vec3(h + hShift) + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+  return vec3(minC) + d * clamp(pOut - 1.0, 0.0, 1.0);
+}
 
 void main() {
   float aspect    = u_resolution.x / max(1.0, u_resolution.y);
@@ -4372,6 +4413,9 @@ void main() {
   cLin += (eqCaustic  * 0.42) * vec3(1.55, 0.62, 0.12);
   cLin += (merCaustic * 0.36) * vec3(0.14, 0.82, 1.45);
   cLin  = max(vec3(0.0), totSh * cLin);
+  if (u_hueShift > 0.0001 && u_hueShift < 0.9999) {
+    cLin = rotateHdrHue(cLin, u_hueShift);
+  }
 
   fragColor = vec4(cLin / (vec3(1.0) + cLin), 1.0);
 }`;
@@ -4402,7 +4446,7 @@ void main() {
         [
           'u_resolution', 'u_regime', 'u_nSlots', 'u_zoom', 'u_pyScale',
           'u_wk', 'u_wg', 'u_braid', 'u_bPhi', 'u_palR', 'u_palB', 'u_normGain',
-          'u_seamCut', 'u_seamMer', 'u_gaugeCurl', 'u_midShim'
+          'u_seamCut', 'u_seamMer', 'u_gaugeCurl', 'u_midShim', 'u_hueShift'
         ].forEach(nm => { glLocs[nm] = gl.getUniformLocation(glProg, nm); });
         glLocs.u_kin = gl.getUniformLocation(glProg, 'u_kin[0]');
         glLocs.u_dyn = gl.getUniformLocation(glProg, 'u_dyn[0]');
@@ -4427,6 +4471,7 @@ void main() {
       eqSmooth:    0.0,
       merSmooth:   0.0,
       curlSmooth:  0.0,
+      huePhi:      0.0,
       prevNodes:   [],
       dyingNodes:  [],
       kinBuf:      new Float32Array(16 * 4),
@@ -4510,6 +4555,10 @@ void main() {
       gpuBridge.eqSmooth   = gpuBridge.eqSmooth   * 0.86 + eqTgt   * 0.14;
       gpuBridge.merSmooth  = gpuBridge.merSmooth  * 0.86 + merTgt  * 0.14;
       gpuBridge.curlSmooth = gpuBridge.curlSmooth * 0.92 + curlTgt * 0.08;
+      const tgtHuePhi      = wrapTwoPi((state.shaderHue || 0.0) * TWO_PI);
+      const dHuePhi        = wrapPi(tgtHuePhi - gpuBridge.huePhi);
+      gpuBridge.huePhi     = Math.abs(dHuePhi) < 0.0002 ? tgtHuePhi : wrapTwoPi(gpuBridge.huePhi + dHuePhi * 0.22);
+      const hueShiftTurns  = gpuBridge.huePhi / TWO_PI;
 
       const scaleX   = 1.409 * (1.0 - gpuBridge.isoSmooth) + 1.365 * gpuBridge.isoSmooth;
       const scaleY   = 1.294 * (1.0 - gpuBridge.isoSmooth) + 1.365 * gpuBridge.isoSmooth;
@@ -4685,6 +4734,7 @@ void main() {
       gl.uniform1f(glLocs.u_seamMer, gpuBridge.merSmooth);
       gl.uniform1f(glLocs.u_gaugeCurl, gpuBridge.curlSmooth);
       gl.uniform1f(glLocs.u_midShim, midShim);
+      gl.uniform1f(glLocs.u_hueShift, hueShiftTurns);
       gl.uniform4fv(glLocs.u_kin, kinB);
       gl.uniform4fv(glLocs.u_dyn, dynB);
       gl.uniform4fv(glLocs.u_hor, horB);
@@ -6257,7 +6307,7 @@ void main() {
         else if (chan === 1 && num === 7) setStudioParam('spin_5', 0.05 + norm * 0.95);
         else if (chan === 1 && num === 11) setStudioParam('spin_6', 0.05 + norm * 0.95);
         else if (chan === 1 && num === 15) setStudioParam('spin_7', 0.05 + norm * 0.95);
-        else if (chan === 0 && (num === 33 || num === 34)) setStudioParam('coupling', state.coupling + (val - 64) * 0.008);
+        else if (chan === 0 && (num === 33 || num === 34 || num === 35)) nudgeShaderHue((val - 64) * (shiftMask > 0 ? 0.0009 : 0.0028));
         else if (chan === 6 && num === 23) setStudioParam('coupling', 0.08 + norm * 0.92);
         else if (chan === 1 && (num === 33 || num === 34)) setStudioParam('torsion', state.torsion + (val - 64) * 0.012);
         else if (chan === 6 && num === 24) setStudioParam('torsion', bi);
@@ -7459,6 +7509,47 @@ void main() {
         btnAuto.addEventListener('click', () => { toggleAutonomy(); btnAuto.blur(); });
         topoSel.parentNode.insertBefore(btnAuto, topoSel.nextSibling);
         syncAutonomyBtnUI();
+      }
+
+      const btnShade  = document.getElementById('btnShaderShade');
+      const shadeDot  = document.getElementById('shadeSwatchDot');
+      const shadeTxt  = document.getElementById('shadeLabelTxt');
+      syncShadeUI = function () {
+        if (!shadeTxt || !shadeDot || !btnShade) return;
+        const deg = Math.round(((state.shaderHue || 0.0) * 360.0)) % 360;
+        const c1  = (190 + deg) % 360;
+        const c2  = (292 + deg) % 360;
+        shadeTxt.textContent = 'SHADE ' + deg + '\u00B0';
+        shadeDot.style.background = 'linear-gradient(135deg, hsl(' + c1 + ', 88%, 56%) 0%, hsl(' + c2 + ', 84%, 60%) 100%)';
+        shadeDot.style.boxShadow  = '0 0 6px hsla(' + c1 + ', 90%, 56%, 0.65)';
+        btnShade.style.borderColor = deg === 0 ? '#2d3a52' : 'hsla(' + c1 + ', 80%, 58%, 0.72)';
+        btnShade.style.color       = deg === 0 ? '#cbd5e1' : '#f8fafc';
+      };
+      if (btnShade) {
+        let shadeDrag = false, shadeMoved = false, shadeStartX = 0, shadeStartH = 0;
+        btnShade.addEventListener('pointerdown', (ev) => {
+          shadeDrag = true; shadeMoved = false; shadeStartX = ev.clientX; shadeStartH = state.shaderHue || 0.0;
+          btnShade.setPointerCapture(ev.pointerId);
+        });
+        btnShade.addEventListener('pointermove', (ev) => {
+          if (!shadeDrag) return;
+          const dx = ev.clientX - shadeStartX;
+          if (Math.abs(dx) > 2) shadeMoved = true;
+          if (shadeMoved) setShaderHue(shadeStartH + dx * (ev.shiftKey ? 0.0012 : 0.0042));
+        });
+        btnShade.addEventListener('pointerup', () => {
+          if (shadeDrag && !shadeMoved) setShaderHue(0.0);
+          shadeDrag = false;
+        });
+        btnShade.addEventListener('pointercancel', () => { shadeDrag = false; });
+        btnShade.addEventListener('dblclick', () => { shadeDrag = false; setShaderHue(0.0); });
+        btnShade.addEventListener('wheel', (ev) => {
+          if (!ev.deltaY) return;
+          ev.preventDefault();
+          const dir = ev.deltaY < 0 ? 1.0 : -1.0;
+          nudgeShaderHue(dir * (ev.shiftKey ? 0.008 : 0.028));
+        }, { passive: false });
+        syncShadeUI();
       }
 
       const gpuPane    = document.getElementById('gpuPane');
