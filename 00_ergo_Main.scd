@@ -1,3 +1,4 @@
+(
 // =========================================================================
 // 00_ergo_Main.scd
 // ERGOSPHERIC WAVEFIELD LAB — VARIABLE-N MASTER LOADER & HOT-RELOAD HARNESS
@@ -36,7 +37,6 @@
 //   ~ergoUiScale           = 1.25; // Qt6 Studio UI scale (1.0, 1.25, 1.5)
 // =========================================================================
 
-(
 var resolveRootDir;
 
 // Resolve module directory synchronously before async `waitForBoot` runs

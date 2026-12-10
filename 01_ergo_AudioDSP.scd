@@ -1,13 +1,17 @@
 // =========================================================================
 // 01_ergo_AudioDSP.scd
 // ERGOSPHERIC WAVEFIELD LAB — VARIABLE-N SCSYNTH AUDIO DSP & CAVERN FDN
+// (AMBIENT BRONZE UPPER-REGISTER VOICING EDITION)
 //
-// Supports live elastic Deque expansion & contraction (N = 2..16):
-//   - `\ergoAutopoiet` includes a clickless ASR `gate` envelope (180 ms bloom,
-//     280 ms release, `doneAction: 2`) and `polyScale = sqrt(8 / max(4, N))`
-//     headroom normalization.
-//   - Each node in `~ergoLattice.nodes` owns its `nd[\synth]` handle via
-//     `~ergoSpawnNodeSynth` and `~ergoReleaseNodeSynth`.
+// Preserves 100% of Lower-Register hum, Resonz solitons, seals, Cavern FDN,
+// and wavefield physics while taming high-step Upper-Register ear fatigue:
+//   1. Pitch-Keyed Chowning Bronze FM Scaling (`fmTilt`): Keeps 1st/2nd
+//      metallic tritone (sqrt(2)) & fifth (3/2) sidebands lush while rolling
+//      off 2.5-5 kHz Bessel glare on high Back-Deque nodes.
+//   2. Octave-Locked Sub-Metallic Anchor (`subBlend`): Blends a phase-coupled
+//      0.5*f0 undertone carrier on voices > 220 Hz for warm bronze body.
+//   3. Whistle-Free Micro-Pings & Body-Bounded Formants (< 1,750 Hz).
+//   4. Natural 1/f Pink-Spectrum Equal-Loudness Voicing (`pinkTilt`).
 // =========================================================================
 
 (
@@ -39,7 +43,7 @@ SynthDef(\ergoSubFloor, { |outBus = 0, fundMidi = 28, orderR = 0.62, torsionSemi
 	Out.ar(outBus, sig);
 }).add;
 
-// 2. Persistent Relativistic Vortex Autopoiet (Gated ASR + Polyphonic Trim)
+// 2. Persistent Relativistic Vortex Autopoiet (Gated ASR + Bronze Upper Voicing)
 SynthDef(\ergoAutopoiet, { |outBus = 0, fundMidi = 28, row = 0, pan = 0.0,
 	spin = 0.52, energy = 0.35, pulse = 0.0, weight = 1.0, ratio = 1.0,
 	modGlow = 0.0, polyScale = 1.0, gate = 1|
@@ -56,28 +60,49 @@ SynthDef(\ergoAutopoiet, { |outBus = 0, fundMidi = 28, row = 0, pan = 0.0,
 	var spinMag   = spS.abs.clip(0.04, 1.2);
 	var baseE2    = (fundMidi + 12).midicps;
 	var f0        = (baseE2 * rtS).clip(38.0, 2600.0);
-	var modIdx    = (0.28 + (enS * 1.35) + (glS * 0.85)) * (0.55 + (spinMag * 0.65));
-	var modFreq   = (f0 * harmRatio).clip(42.0, 7500.0);
-	var modFb     = (0.22 + (enS * 0.36)).clip(0.10, 0.68);
+
+	// Equal-loudness & Chowning FM tilt (= 1.0 across Lower Register; tames > 2 kHz glare)
+	var fmTilt    = (175.0 / f0.max(175.0)).pow(0.58);
+	var pinkTilt  = (185.0 / f0.max(185.0)).pow(0.46);
+	var subBlend  = ((f0 - 220.0) / 340.0).clip(0.0, 0.62);
+
+	var modIdx    = (0.28 + (enS * 1.35) + (glS * 0.85)) * (0.55 + (spinMag * 0.65)) * fmTilt;
+	var modFreq   = (f0 * harmRatio).clip(42.0, 5200.0);
+	var modFb     = ((0.22 + (enS * 0.36)) * (0.45 + (0.55 * fmTilt))).clip(0.08, 0.68);
 	var pm        = SinOscFB.ar(modFreq, modFb) * modIdx;
-	var carL      = SinOsc.ar(f0 + (spS * 0.35), pm);
-	var carR      = SinOsc.ar(f0 - (spS * 0.35), pm);
+
+	var carMainL  = SinOsc.ar(f0 + (spS * 0.35), pm);
+	var carMainR  = SinOsc.ar(f0 - (spS * 0.35), pm);
+	var carSubL   = SinOsc.ar((f0 * 0.5) + (spS * 0.22), pm * 0.68);
+	var carSubR   = SinOsc.ar((f0 * 0.5) - (spS * 0.22), pm * 0.68);
+	var carL      = (carMainL * (1.0 - (subBlend * 0.44))) + (carSubL * subBlend * 0.78);
+	var carR      = (carMainR * (1.0 - (subBlend * 0.44))) + (carSubR * subBlend * 0.78);
+
 	var dustBurst = Decay2.ar(Dust.ar(0.6 + (spinMag * 4.5)), 0.004, 0.045) * PinkNoise.ar(0.24);
-	var pingF     = (f0 * (2.0 + (puS * 0.12))).clip(90.0, 6400.0);
-	var pingQ     = (0.055 - (glS * 0.015)).clip(0.020, 0.08);
-	var ping      = Resonz.ar(dustBurst + ((carL + carR) * 0.06), pingF, pingQ) * 2.2;
-	var throatF   = (f0 * (1.6 + (enS * 2.2) + (puS * 0.45))).clip(105.0, 5600.0);
-	var formL     = Resonz.ar((carL * 1.10).tanh, throatF, 0.36) * 1.25;
-	var formR     = Resonz.ar((carR * 1.10).tanh, throatF, 0.36) * 1.25;
+	var pingF     = (f0 * (2.0 + (puS * 0.12))).clip(90.0, 2200.0);
+	var pingQ     = (0.055 - (glS * 0.015)).clip(0.024, 0.085);
+	var pingBleed = 0.06 * (fmTilt * fmTilt);
+	var ping      = Resonz.ar(dustBurst + ((carMainL + carMainR) * pingBleed), pingF, pingQ) * (2.2 * fmTilt);
+
+	var rawThroat = f0 * (1.6 + (enS * 2.2) + (puS * 0.45));
+	var throatF   = Select.kr(row, [
+		(220.0 + ((rawThroat - 220.0).max(0.0) * 0.48)).clip(180.0, 1750.0),
+		rawThroat.clip(105.0, 2200.0)
+	]);
+	var throatRq  = Select.kr(row, [0.44, 0.36]);
+	var formGain  = Select.kr(row, [1.05 * fmTilt.sqrt, 1.25]);
+	var formL     = Resonz.ar((carL * 1.10).tanh, throatF, throatRq) * formGain;
+	var formR     = Resonz.ar((carR * 1.10).tanh, throatF, throatRq) * formGain;
+
 	var envScale  = 0.42 + (enS * 0.30);
 	var carGain   = 0.46 + (puS * 0.14);
 	var sigL      = ((carL * carGain) + formL + ping) * envScale;
 	var sigR      = ((carR * carGain) + formR + ping) * envScale;
-	var hCut      = Select.kr(row, [135.0, 58.0]);
-	var lCut      = Select.kr(row, [4800.0, 2200.0]);
+	var hCut      = Select.kr(row, [120.0, 58.0]);
+	var lCut      = Select.kr(row, [(1950.0 + (enS * 650.0)).clip(1800.0, 2650.0), 2200.0]);
 	sigL = LeakDC.ar(LPF.ar(HPF.ar((sigL * 0.78).tanh, hCut), lCut));
 	sigR = LeakDC.ar(LPF.ar(HPF.ar((sigR * 0.78).tanh, hCut), lCut));
-	Out.ar(outBus, Balance2.ar(sigL, sigR, panS, wtS * 0.17 * polyS * lifeEnv));
+	Out.ar(outBus, Balance2.ar(sigL, sigR, panS, wtS * 0.17 * polyS * pinkTilt * lifeEnv));
 }).add;
 
 // 3. Calibrated Warm Classic Resonz Kelvin-Wave Soliton Voice
@@ -292,7 +317,7 @@ s.sync;
 		var nNodes    = nodes.size.max(1);
 		var polyScale = (8.0 / nNodes.max(4)).sqrt;
 		var torsSemis = ~ergoState.torsion * 7.0;
-		var torsRatio = 2.0 ** (torsSemis / 12.0);
+		var torsRatio = 2.0.pow(torsSemis / 12.0);
 		var cryoFlag  = if((~ergoLattice.adiabaticTimer > 0.0) or: { (~ergoLattice[\fdnFlushTimer] ? 0.0) > 0.0 }) { 1.0 } { 0.0 };
 
 		s.makeBundle(nil, {
