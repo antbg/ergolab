@@ -287,7 +287,11 @@ bindHardwareMIDI = {
 			{ (chan == 1) and: { num == 7 } }  { ~ergoSetStudioParam.value(\spin_5, 0.05 + (norm * 0.95)) }
 			{ (chan == 1) and: { num == 11 } } { ~ergoSetStudioParam.value(\spin_6, 0.05 + (norm * 0.95)) }
 			{ (chan == 1) and: { num == 15 } } { ~ergoSetStudioParam.value(\spin_7, 0.05 + (norm * 0.95)) }
-			{ (chan == 0) and: { (num == 33) or: { num == 34 } } } { ~ergoSetStudioParam.value(\coupling, ~ergoState.coupling + ((val - 64) * 0.008)) }
+			{ (chan == 0) and: { (num == 33) or: { num == 34 } or: { num == 35 } } } {
+				if(~ergoNudgeShaderHue.notNil) {
+					~ergoNudgeShaderHue.value((val - 64) * (if((~ergoShiftMask ? 0) > 0) { 0.0009 } { 0.0028 }));
+				};
+			}
 			{ (chan == 6) and: { num == 23 } } { ~ergoSetStudioParam.value(\coupling, 0.08 + (norm * 0.92)) }
 			{ (chan == 1) and: { (num == 33) or: { num == 34 } } } { ~ergoSetStudioParam.value(\torsion, ~ergoState.torsion + ((val - 64) * 0.012)) }
 			{ (chan == 6) and: { num == 24 } } { ~ergoSetStudioParam.value(\torsion, bi) }

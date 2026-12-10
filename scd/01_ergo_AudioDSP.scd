@@ -246,7 +246,7 @@ var bootAudioDSP = {
 		var lo175 = HPF.ar(lo, 175.0);
 		var ch    = DelayN.ar((up * 0.24) + (lo145 * 0.22) + (so * solChamSend) + (se * 0.36), 0.05, 0.019);
 		var fbIn, tankIn, dTimeL, dTimeR, tOutL, tOutR, rotL, rotR, wet, cav;
-		var mixBus, mixSc, mixCtl, glued, mast, mono, subEnv, midEnv, cavEnv;
+		var mixBus, mixSc, mixCtl, glued, mast, bootLin, bootGain, mono, subEnv, midEnv, cavEnv;
 
 		ch = HPF.ar(LPF.ar(ch, 3400.0), 140.0);
 		[[0.0137, 0.0149], [0.0211, 0.0227], [0.0293, 0.0311], [0.0379, 0.0401]].do { |pair|
@@ -276,12 +276,14 @@ var bootAudioDSP = {
 
 		cav = wet * (cavG * 1.38);
 
-		// Cone-safe 34 Hz subsonic filter + high-threshold K-weighted lookahead glue + -1.1 dBTP ceiling
+		// Cone-safe 34 Hz subsonic filter + high-threshold K-weighted lookahead glue + -1.1 dBTP ceiling + C1 Hermite soft-start
+		bootLin  = Line.kr(0.0, 1.0, 0.18);
+		bootGain = (bootLin * bootLin) * (3.0 - (2.0 * bootLin));
 		mixBus = LeakDC.ar(HPF.ar(HPF.ar((dry + ch + cav) * 1.26, 28.0), 34.0));
 		mixSc  = HPF.ar(mixBus, 165.0);
 		mixCtl = (mixSc[0].abs.max(mixSc[1].abs) * 0.78) + (mixBus[0].abs.max(mixBus[1].abs) * 0.28);
 		glued  = Compander.ar(DelayN.ar(mixBus, 0.022, 0.016), mixCtl, 0.68, 1.0, 0.38, 0.018, 0.26) * 1.06;
-		mast   = Limiter.ar(glued, 0.88, 0.022);
+		mast   = Limiter.ar(glued, 0.88, 0.022) * bootGain;
 		Out.ar(outBus, mast);
 
 		// Keep HUD & Vulkan audio-reactive telemetry calibrated to nominal display range
@@ -354,14 +356,10 @@ var bootAudioDSP = {
 		};
 	};
 
-	~ergoSynths = (
-		sub: Synth(\ergoSubFloor, [
-			\outBus,   ~ergoBuses.lower,
-			\fundMidi, if(~ergoState.notNil) { ~ergoState[\fundMidi] ? 28 } { 28 },
-			\orderR,   if(~ergoLattice.notNil) { ~ergoLattice[\orderR] ? 0.62 } { 0.62 }
-		], ~ergoGroups.src),
-		nodes: [],
-		cavern: Synth(\ergoSpatialCavern, [
+	// Atomic single-bundle spawn with cavern master soft-start armed first so boot respects live faders with zero thump
+	~ergoSynths = (sub: nil, nodes: [], cavern: nil);
+	s.makeBundle(nil, {
+		~ergoSynths[\cavern] = Synth(\ergoSpatialCavern, [
 			\outBus,      0,
 			\upperIn,     ~ergoBuses.upper,
 			\lowerIn,     ~ergoBuses.lower,
@@ -371,9 +369,15 @@ var bootAudioDSP = {
 			\lowerGain,   if(~ergoState.notNil) { ~ergoState.lowerGain ? 0.94 } { 0.94 },
 			\solitonGain, if(~ergoState.notNil) { ~ergoState.solitonGain ? 0.52 } { 0.52 },
 			\cavernGain,  if(~ergoState.notNil) { ~ergoState.cavernGain ? 0.34 } { 0.34 }
-		], ~ergoGroups.fx)
-	);
-	~ergoSyncAllNodeSynths.value;
+		], ~ergoGroups.fx);
+		~ergoSynths[\sub] = Synth(\ergoSubFloor, [
+			\outBus,       ~ergoBuses.lower,
+			\fundMidi,     if(~ergoState.notNil) { ~ergoState[\fundMidi] ? 28 } { 28 },
+			\orderR,       if(~ergoLattice.notNil) { ~ergoLattice[\orderR] ? 0.62 } { 0.62 },
+			\torsionSemis, if(~ergoState.notNil) { (~ergoState.torsion ? 0.0) * 7.0 } { 0.0 }
+		], ~ergoGroups.src);
+		~ergoSyncAllNodeSynths.value;
+	});
 
 	~ergoTelemOsc = OSCFunc({ |msg|
 		if(~ergoLattice.notNil) {

@@ -56,7 +56,7 @@ if(scinClass.isNil or: { optsClass.isNil } or: { defClass.isNil }) {
 		//   vec4[0]      : regime,   nSlots,    camScale, pyScale
 		//   vec4[1]      : wk,       wg,        braid,    bPhi
 		//   vec4[2]      : palR,     palB,      normGain, seamCut  (+eq planar / -eq hub ring)
-		//   vec4[3]      : seamMer,  gaugeCurl, midShim,  pad3
+		//   vec4[3]      : seamMer,  gaugeCurl, midShim,  hueShift (0..1 chromatic shade turns)
 		//   vec4[4..19]  : (nx_i,    ny_i,      np_i,     ns_i)    for i = 0..15
 		//   vec4[20..35] : (ne_i,    nv_i,      npol_i,   nrat_i)  for i = 0..15
 		//   vec4[36..51] : (nmass_i, nval_i,    nsat_i,   nchi_i)  for i = 0..15
@@ -78,8 +78,8 @@ if(scinClass.isNil or: { optsClass.isNil } or: { defClass.isNil }) {
 		defaultParams = [
 			\regime,  0.0,   \nSlots,    8.0,   \camScale, 0.84,  \pyScale, 1.12,
 			\wk,      5.067, \wg,        0.18,  \braid,    0.0,   \bPhi,    0.0,
-			\palR,    0.16,  \palB,      1.10,  \normGain, 1.0,   \seamCut, 0.0,
-			\seamMer, 0.0,   \gaugeCurl, 0.0,   \midShim,  0.0,   \pad3,    0.0
+			\palR,    0.16,  \palB,      1.10,  \normGain, 1.0,   \seamCut,  0.0,
+			\seamMer, 0.0,   \gaugeCurl, 0.0,   \midShim,  0.0,   \hueShift, 0.0
 		];
 		maxSlots.do { |i|
 			var col = i % 4;
@@ -300,6 +300,16 @@ void main() {
     cLin = cLin + (eqCaustic  * 0.42) * vec3(1.55, 0.62, 0.12);
     cLin = cLin + (merCaustic * 0.36) * vec3(0.14, 0.82, 1.45);
     cLin = max(vec3(0.0), totSh * cLin);
+    if (u_hueShift > 0.0001 && u_hueShift < 0.9999) {
+        vec4 hK = vec4(0.0, -0.33333333, 0.66666667, -1.0);
+        vec4 hp = mix(vec4(cLin.bg, hK.wz), vec4(cLin.gb, hK.xy), step(cLin.b, cLin.g));
+        vec4 hq = mix(vec4(hp.xyw, cLin.r), vec4(cLin.r, hp.yzx), step(hp.x, cLin.r));
+        float hMin = min(hq.w, hq.y);
+        float hD = hq.x - hMin;
+        float hVal = abs(hq.z + (hq.w - hq.y) / (6.0 * hD + 0.0000001));
+        vec3 hOut = abs(fract(vec3(hVal + u_hueShift) + vec3(1.0, 0.66666667, 0.33333333)) * 6.0 - 3.0);
+        cLin = vec3(hMin) + hD * clamp(hOut - 1.0, 0.0, 1.0);
+    }
 
     fragColor = vec4(cLin / (vec3(1.0) + cLin), 1.0);
 }
@@ -322,6 +332,7 @@ void main() {
 			eqSmooth:    if(~ergoGpuBridge.notNil) { ~ergoGpuBridge[\eqSmooth]    ? 0.0 }   { 0.0 },
 			merSmooth:   if(~ergoGpuBridge.notNil) { ~ergoGpuBridge[\merSmooth]   ? 0.0 }   { 0.0 },
 			curlSmooth:  if(~ergoGpuBridge.notNil) { ~ergoGpuBridge[\curlSmooth]  ? 0.0 }   { 0.0 },
+			huePhi:      if(~ergoGpuBridge.notNil) { ~ergoGpuBridge[\huePhi]      ? 0.0 }   { 0.0 },
 			prevNodes:   List.new,
 			dyingNodes:  List.new
 		);
@@ -408,8 +419,10 @@ void main() {
 						var visDecay       = exp(dt.neg / 0.095);
 						var tempRise       = exp(dt.neg / 0.26);
 						var tempFall       = exp(dt.neg / 0.74);
-						var userZoom       = (st[\radarUserZoom] ? 1.0).clip(0.54, 1.85);
+						var userZoom       = (st[\gpuUserZoom] ? 1.0).clip(0.54, 1.85);
 						var zoomTgt        = ((st[\radarZoomScale] ? 1.0).clip(0.65, 1.35) * userZoom).clip(0.36, 2.45);
+						var tgtHuePhi      = wrapTwoPi.value((st[\shaderHue] ? 0.0) * 2pi);
+						var dHuePhi        = wrapPi.value(tgtHuePhi - (br[\huePhi] ? 0.0));
 						var isoTgt         = (st[\radarIsoMix] ? 0.0).clip(0.0, 1.0);
 						var eqTgt          = if(eqOn) { if((activeTopo == 1) and: { nLive >= 3 }) { -1.0 } { 1.0 } } { 0.0 };
 						var merTgt         = if(merOn) { 1.0 } { 0.0 };
@@ -424,7 +437,7 @@ void main() {
 						var lw             = lat.lastWave;
 						var allowOpPulse   = isRetarded.not or: { lw.isGlobal };
 						var opPulse        = 0.0;
-						var scaleX, scaleY, pyScale, camScale, normGain, wg, palR, palB, midShim;
+						var scaleX, scaleY, pyScale, camScale, normGain, wg, palR, palB, midShim, hueTurns;
 						var braidTarget, wkTarget, palTarget, slotCount, args;
 
 						// A. Capture popped nodes into `dyingNodes` for smooth 280 ms evaporation
@@ -464,6 +477,12 @@ void main() {
 						br.eqSmooth   = (br.eqSmooth   * 0.86) + (eqTgt   * 0.14);
 						br.merSmooth  = (br.merSmooth  * 0.86) + (merTgt  * 0.14);
 						br.curlSmooth = (br.curlSmooth * 0.92) + (curlTgt * 0.08);
+						br[\huePhi]   = if(dHuePhi.abs < 0.0002) {
+							tgtHuePhi;
+						} {
+							wrapTwoPi.value((br[\huePhi] ? 0.0) + (dHuePhi * 0.22));
+						};
+						hueTurns      = br[\huePhi] / 2pi;
 
 						scaleX   = (1.409 * (1.0 - br.isoSmooth)) + (1.365 * br.isoSmooth);
 						scaleY   = (1.294 * (1.0 - br.isoSmooth)) + (1.365 * br.isoSmooth);
@@ -634,7 +653,8 @@ void main() {
 							\seamCut,   br.eqSmooth,
 							\seamMer,   br.merSmooth,
 							\gaugeCurl, br.curlSmooth,
-							\midShim,   midShim
+							\midShim,   midShim,
+							\hueShift,  hueTurns
 						]);
 
 						slotCount.do { |si|

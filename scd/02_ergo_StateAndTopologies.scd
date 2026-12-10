@@ -600,7 +600,7 @@ buildGraphForSpec = { |spec, modeSym|
 	(key: \spin_6, title: "N7 B3",  hw: "D2 MID",     col: "#60a5fa", lo: 0.05, hi: 1.00, def: 0.52, bipolar: false, stepped: false, nodeIdx: 6),
 	(key: \spin_7, title: "N8 C4",  hw: "D2 LOW",     col: "#818cf8", lo: 0.05, hi: 1.00, def: 0.64, bipolar: false, stepped: false, nodeIdx: 7),
 	(key: \accretion,   title: "INFLOW",    hw: "TEMPO 1",    col: "#4ade80", lo: 0.10, hi: 1.20, def: 0.54, bipolar: false, stepped: false),
-	(key: \coupling,    title: "STIFFNESS", hw: "L-JOG/CFX1", col: "#22d3ee", lo: 0.08, hi: 1.00, def: 0.56, bipolar: false, stepped: false),
+	(key: \coupling,    title: "STIFFNESS", hw: "CFX1",       col: "#22d3ee", lo: 0.08, hi: 1.00, def: 0.56, bipolar: false, stepped: false),
 	(key: \torsion,     title: "TORSION",   hw: "R-JOG/CFX2", col: "#fb923c", lo: -1.0, hi: 1.00, def: 0.00, bipolar: true,  stepped: false),
 	(key: \upperGain,   title: "UPPER REG", hw: "CH1 FDR",    col: "#34d399", lo: 0.00, hi: 1.30, def: 0.88, bipolar: false, stepped: false),
 	(key: \lowerGain,   title: "LOWER REG", hw: "CH2 FDR",    col: "#10b981", lo: 0.00, hi: 1.30, def: 0.94, bipolar: false, stepped: false),
@@ -631,8 +631,13 @@ buildGraphForSpec = { |spec, modeSym|
 	focusSelect:    0,
 	activeRegime:   0,
 	activeTopology: 0,
+	shaderHue:      0.0,
 	radarIsoMix:    0.0,
 	radarZoomScale: 1.0,
+	gpuZoomNorm:    0.5,
+	gpuUserZoom:    1.0,
+	radarZoomNorm:  0.5,
+	radarUserZoom:  1.0,
 	padBank:        0,
 	padBankLatch:   false,
 	d1Mode:         0,
@@ -760,7 +765,46 @@ buildGraphForSpec = { |spec, modeSym|
 		var newSpin = ((nd.spinTarget ? 0.5) + delta).clip(0.05, 1.00);
 		nd.spinTarget = newSpin;
 		~ergoSyncFaderSpecs.value;
+		if(~ergoPushAudioBundle.notNil) { ~ergoPushAudioBundle.value };
 		newSpin;
+	};
+};
+
+~ergoSetShaderHue = { |normTurns|
+	if(~ergoState.notNil) {
+		var h = (normTurns ? 0.0) % 1.0;
+		if(h < 0.0) { h = h + 1.0 };
+		if((h < 0.0015) or: { h > 0.9985 }) { h = 0.0 };
+		~ergoState[\shaderHue] = h;
+		if(~ergoSyncShadeGUI.notNil) { { ~ergoSyncShadeGUI.value }.defer };
+		h;
+	};
+};
+
+~ergoNudgeShaderHue = { |deltaTurns|
+	var cur = if(~ergoState.notNil) { ~ergoState[\shaderHue] ? 0.0 } { 0.0 };
+	~ergoSetShaderHue.value(cur + deltaTurns);
+};
+
+~ergoSetGpuZoomNorm = { |normVal, snapDetent = false|
+	if(~ergoState.notNil) {
+		var nClp = (normVal ? 0.5).clip(0.0, 1.0);
+		if(snapDetent and: { (nClp - 0.5).abs < 0.026 }) { nClp = 0.5 };
+		~ergoState[\gpuZoomNorm] = nClp;
+		~ergoState[\gpuUserZoom] = 1.82.pow((nClp - 0.5) * 2.0);
+		if(~ergoSyncZoomGUI.notNil) { { ~ergoSyncZoomGUI.value }.defer };
+		~ergoState[\gpuUserZoom];
+	};
+};
+
+~ergoSetRadarZoomNorm = { |normVal, snapDetent = false|
+	if(~ergoState.notNil) {
+		var nClp = (normVal ? 0.5).clip(0.0, 1.0);
+		if(snapDetent and: { (nClp - 0.5).abs < 0.026 }) { nClp = 0.5 };
+		~ergoState[\radarZoomNorm] = nClp;
+		~ergoState[\radarUserZoom] = 1.82.pow((nClp - 0.5) * 2.0);
+		if(~ergoSyncZoomGUI.notNil) { { ~ergoSyncZoomGUI.value }.defer };
+		~ergoState[\radarUserZoom];
 	};
 };
 
@@ -794,6 +838,7 @@ buildGraphForSpec = { |spec, modeSym|
 			~ergoState[key] = val;
 			if(key == \focusSelect) { ~ergoSetFocusNode.value(val) };
 		};
+		if(~ergoPushAudioBundle.notNil) { ~ergoPushAudioBundle.value };
 	};
 };
 

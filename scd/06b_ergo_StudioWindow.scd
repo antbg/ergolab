@@ -24,6 +24,9 @@ var buildStudioGUI;
 
 ~ergoUiScale = ~ergoUiScale ? 1.25;
 if(~ergoState.notNil) {
+	~ergoState[\shaderHue]     = (~ergoState[\shaderHue] ? 0.0) % 1.0;
+	~ergoState[\gpuZoomNorm]   = (~ergoState[\gpuZoomNorm] ? 0.5).clip(0.0, 1.0);
+	~ergoState[\gpuUserZoom]   = (~ergoState[\gpuUserZoom] ? 1.0).clip(0.54, 1.85);
 	~ergoState[\radarZoomNorm] = (~ergoState[\radarZoomNorm] ? 0.5).clip(0.0, 1.0);
 	~ergoState[\radarUserZoom] = (~ergoState[\radarUserZoom] ? 1.0).clip(0.54, 1.85);
 };
@@ -49,17 +52,19 @@ buildStudioGUI = {
 	var fontMonoMed    = Font("JetBrains Mono", (10.3 * s).round(0.5), true);
 	var fontSansSm     = Font("Inter", (10.3 * s).round(0.5));
 	var radarDragIdx   = nil, radarStartY = 0.0, radarStartSpin = 0.5;
-	var zoomDragging   = false;
+	var shadeDragging  = false, shadeMoved = false, shadeStartX = 0.0, shadeStartH = 0.0;
 	var activeFader    = nil;
 	var padLitCache    = Array.fill(16, { nil });
 	var padSpecCache   = Array.fill(16, { -1 });
 	var lastDequeSignature = -1;
 	var guiTick        = 0;
-	var win, topBar, lblTelem, topoMenu, btnAuto, scaleMenu, regimeBtns, btnVk, btnStopAll;
-	var radarRow, radarView, zoomView, logStrip, deckBar, d1Menu, d2Menu;
+	var win, topBar, lblTelem, topoMenu, btnAuto, scaleMenu, regimeBtns, shadeView, btnVk, btnStopAll;
+	var radarRow, gpuZoomView, radarView, radarZoomView, logStrip, deckBar, d1Menu, d2Menu;
 	var btnPopF, btnPushF, btnPopB, btnPushB, btnDequeN, btnWinPrev, btnWinNext, btnBank;
 	var padGrid, padButtons, faderView;
-	var fmtZoom, setRadarZoomNorm, wheelZoomAction, shiftKnobWindow, syncDequeControls, syncPadButtons;
+	var fmtZoom, drawDjFaderCap, makeZoomStripView;
+	var setGpuZoomNorm, setRadarZoomNorm, gpuWheelZoomAction, radarWheelZoomAction;
+	var shiftKnobWindow, syncDequeControls, syncPadButtons;
 
 	~ergoCloseStudioGUI.value(true);
 	~ergoAutoKeyWrapped = false;
@@ -71,18 +76,103 @@ buildStudioGUI = {
 		whole.asString ++ "." ++ frac ++ "x";
 	};
 
+	drawDjFaderCap = { |cx, yPos, capW, capH, accentHex, highlightRim = false, alphaMul = 1.0|
+		var x0     = cx - (capW * 0.5);
+		var y0     = yPos - (capH * 0.5);
+		var groove = capW * 0.30;
+		var hlHalf = capW * 0.37;
+		var pipOff = capW * 0.45;
+		var pipSz  = 2.0 * s;
+
+		// 1. Tactile elevation drop shadow
+		Pen.fillColor = Color(0.01, 0.02, 0.05, 0.70 * alphaMul);
+		Pen.addRoundedRect(Rect(x0, y0 + (1.8 * s), capW, capH), 2.6 * s, 2.6 * s);
+		Pen.fill;
+
+		// 2. Contoured 3D brushed-slate cap body + upper bevel + recessed center saddle
+		Pen.fillColor = hexCol.value("#222f42", alphaMul);
+		Pen.addRoundedRect(Rect(x0, y0, capW, capH), 2.5 * s, 2.5 * s);
+		Pen.fill;
+
+		Pen.fillColor = hexCol.value("#36465d", alphaMul);
+		Pen.addRoundedRect(Rect(x0 + (1.0 * s), y0 + (0.8 * s), (capW - (2.0 * s)).max(2.0), capH * 0.24), 1.5 * s, 1.5 * s);
+		Pen.fill;
+
+		Pen.fillColor = hexCol.value("#0f172a", alphaMul);
+		Pen.addRect(Rect(x0 + (1.0 * s), yPos - (capH * 0.22), (capW - (2.0 * s)).max(2.0), capH * 0.44));
+		Pen.fill;
+
+		// 3. Machined upper & lower shoulder grip grooves
+		Pen.strokeColor = hexCol.value("#94a3b8", 0.26 * alphaMul);
+		Pen.width = 0.85 * s;
+		Pen.moveTo(Point(cx - groove, yPos - (capH * 0.27)));
+		Pen.lineTo(Point(cx + groove, yPos - (capH * 0.27)));
+		Pen.moveTo(Point(cx - groove, yPos + (capH * 0.27)));
+		Pen.lineTo(Point(cx + groove, yPos + (capH * 0.27)));
+		Pen.stroke;
+
+		// 4. Precision rim highlight (illuminates in channel/detent color when active)
+		Pen.strokeColor = if(highlightRim) {
+			hexCol.value(accentHex, 0.96 * alphaMul);
+		} {
+			hexCol.value("#94a3b8", 0.86 * alphaMul);
+		};
+		Pen.width = (if(highlightRim) { 1.35 } { 1.1 }) * s;
+		Pen.addRoundedRect(Rect(x0, y0, capW, capH), 2.5 * s, 2.5 * s);
+		Pen.stroke;
+
+		// 5. High-contrast white center sighting hairline + accent end-pips
+		Pen.strokeColor = hexCol.value("#f8fafc", alphaMul);
+		Pen.width = 1.65 * s;
+		Pen.moveTo(Point(cx - hlHalf, yPos));
+		Pen.lineTo(Point(cx + hlHalf, yPos));
+		Pen.stroke;
+
+		Pen.fillColor = hexCol.value(accentHex, (if(highlightRim) { 1.0 } { 0.82 }) * alphaMul);
+		Pen.addRect(Rect(cx - pipOff, yPos - (pipSz * 0.5), pipSz, pipSz));
+		Pen.addRect(Rect((cx + pipOff) - pipSz, yPos - (pipSz * 0.5), pipSz, pipSz));
+		Pen.fill;
+	};
+
+	setGpuZoomNorm = { |normVal, snapDetent = false|
+		var nClp = normVal.clip(0.0, 1.0);
+		if(snapDetent and: { (nClp - 0.5).abs < 0.026 }) { nClp = 0.5 };
+		if(~ergoSetGpuZoomNorm.notNil) {
+			~ergoSetGpuZoomNorm.value(nClp, false);
+		} {
+			if(~ergoState.notNil) {
+				~ergoState[\gpuZoomNorm] = nClp;
+				~ergoState[\gpuUserZoom] = 1.82.pow((nClp - 0.5) * 2.0);
+			};
+		};
+		if(gpuZoomView.notNil) { gpuZoomView.refresh };
+	};
+
 	setRadarZoomNorm = { |normVal, snapDetent = false|
 		var nClp = normVal.clip(0.0, 1.0);
 		if(snapDetent and: { (nClp - 0.5).abs < 0.026 }) { nClp = 0.5 };
-		if(~ergoState.notNil) {
-			~ergoState[\radarZoomNorm] = nClp;
-			~ergoState[\radarUserZoom] = 1.82.pow((nClp - 0.5) * 2.0);
+		if(~ergoSetRadarZoomNorm.notNil) {
+			~ergoSetRadarZoomNorm.value(nClp, false);
+		} {
+			if(~ergoState.notNil) {
+				~ergoState[\radarZoomNorm] = nClp;
+				~ergoState[\radarUserZoom] = 1.82.pow((nClp - 0.5) * 2.0);
+			};
 		};
-		if(zoomView.notNil)  { zoomView.refresh };
-		if(radarView.notNil) { radarView.refresh };
+		if(radarZoomView.notNil) { radarZoomView.refresh };
+		if(radarView.notNil)     { radarView.refresh };
 	};
 
-	wheelZoomAction = { |uv, x, y, mod, xDelta, yDelta|
+	gpuWheelZoomAction = { |uv, x, y, mod, xDelta, yDelta|
+		if(yDelta != 0) {
+			var dir  = if(yDelta > 0) { 1.0 } { -1.0 };
+			var step = if(mod.notNil and: { mod.isShift }) { 0.015 } { 0.045 };
+			var curN = if(~ergoState.notNil) { ~ergoState[\gpuZoomNorm] ? 0.5 } { 0.5 };
+			setGpuZoomNorm.value(curN + (dir * step), false);
+		};
+	};
+
+	radarWheelZoomAction = { |uv, x, y, mod, xDelta, yDelta|
 		if(yDelta != 0) {
 			var dir  = if(yDelta > 0) { 1.0 } { -1.0 };
 			var step = if(mod.notNil and: { mod.isShift }) { 0.015 } { 0.045 };
@@ -173,6 +263,89 @@ buildStudioGUI = {
 			.action_({ ~ergoSetGpuRegime.value(rIdx) });
 	};
 
+	shadeView = UserView(topBar)
+		.background_(hexCol.value("#10141d"))
+		.fixedSize_(Size((96 * s).round.asInteger, (26 * s).round.asInteger))
+		.toolTip_("Vulkan Shader Chromatic Shade Rotation [DDJ-FLX4 Left Jog Wheel]\n• Drag Left/Right or Scroll Wheel Over Pill to Rotate Hue (0°..360°)\n• Click or Double-Click to Reset to Canonical 0° Palette");
+
+	shadeView.drawFunc = { |uv|
+		var w        = uv.bounds.width, h = uv.bounds.height;
+		var hueTurns = if(~ergoState.notNil) { (~ergoState[\shaderHue] ? 0.0) % 1.0 } { 0.0 };
+		var deg      = ((hueTurns * 360.0).round.asInteger) % 360;
+		var h1       = ((0.528 + hueTurns) % 1.0).clip(0.0, 0.9999);
+		var h2       = ((0.811 + hueTurns) % 1.0).clip(0.0, 0.9999);
+		var col1     = Color.hsv(h1, 0.84, 0.96, 1.0);
+		var col2     = Color.hsv(h2, 0.80, 0.94, 1.0);
+		var dotR     = 4.5 * s;
+		var dotCx    = 11.5 * s, dotCy = h * 0.5;
+
+		Pen.fillColor = hexCol.value("#141c2b");
+		Pen.addRoundedRect(Rect(0.5, 0.5, w - 1.0, h - 1.0), 4.5 * s, 4.5 * s);
+		Pen.fill;
+
+		Pen.strokeColor = if(deg == 0) { hexCol.value("#2d3a52") } { Color.hsv(h1, 0.72, 0.92, 0.85) };
+		Pen.width = 1.0 * s;
+		Pen.addRoundedRect(Rect(0.5, 0.5, w - 1.0, h - 1.0), 4.5 * s, 4.5 * s);
+		Pen.stroke;
+
+		Pen.fillColor = col1;
+		Pen.addOval(Rect(dotCx - dotR, dotCy - dotR, dotR * 2.0, dotR * 2.0));
+		Pen.fill;
+
+		Pen.fillColor = col2;
+		Pen.addOval(Rect(dotCx - (dotR * 0.25), dotCy - (dotR * 0.25), dotR * 1.15, dotR * 1.15));
+		Pen.fill;
+
+		Pen.stringCenteredIn(
+			"SHADE " ++ deg.asString ++ "°",
+			Rect(18 * s, 0, w - (20 * s), h),
+			fontMonoXs,
+			if(deg == 0) { hexCol.value("#cbd5e1") } { hexCol.value("#f8fafc") }
+		);
+	};
+
+	shadeView.mouseDownAction = { |uv, x, y, mod, buttNum, clickCount|
+		if(clickCount >= 2) {
+			shadeDragging = false;
+			if(~ergoSetShaderHue.notNil) { ~ergoSetShaderHue.value(0.0) };
+			shadeView.refresh;
+		} {
+			shadeDragging = true;
+			shadeMoved    = false;
+			shadeStartX   = x;
+			shadeStartH   = if(~ergoState.notNil) { ~ergoState[\shaderHue] ? 0.0 } { 0.0 };
+		};
+	};
+
+	shadeView.mouseMoveAction = { |uv, x, y, mod|
+		if(shadeDragging) {
+			var dx = x - shadeStartX;
+			if(dx.abs > (2.0 * s)) { shadeMoved = true };
+			if(shadeMoved and: { ~ergoSetShaderHue.notNil }) {
+				var step = if(mod.notNil and: { mod.isShift }) { 0.0012 / s } { 0.0042 / s };
+				~ergoSetShaderHue.value(shadeStartH + (dx * step));
+				shadeView.refresh;
+			};
+		};
+	};
+
+	shadeView.mouseUpAction = {
+		if(shadeDragging and: { shadeMoved.not }) {
+			if(~ergoSetShaderHue.notNil) { ~ergoSetShaderHue.value(0.0) };
+			shadeView.refresh;
+		};
+		shadeDragging = false;
+	};
+
+	shadeView.mouseWheelAction = { |uv, x, y, mod, xDelta, yDelta|
+		if((yDelta != 0) and: { ~ergoNudgeShaderHue.notNil }) {
+			var dir  = if(yDelta > 0) { 1.0 } { -1.0 };
+			var step = if(mod.notNil and: { mod.isShift }) { 0.008 } { 0.028 };
+			~ergoNudgeShaderHue.value(dir * step);
+			shadeView.refresh;
+		};
+	};
+
 	scaleMenu = PopUpMenu(topBar)
 		.canFocus_(false)
 		.items_(["UI 100%", "UI 125%", "UI 150%"])
@@ -221,7 +394,7 @@ buildStudioGUI = {
 		topoMenu,
 		btnAuto,
 		regimeBtns[0], regimeBtns[1], regimeBtns[2], regimeBtns[3],
-		scaleMenu, btnVk, btnStopAll
+		shadeView, scaleMenu, btnVk, btnStopAll
 	).margins_([(8 * s).round, (5 * s).round, (8 * s).round, (5 * s).round]).spacing_((5 * s).round);
 
 	// ---------------------------------------------------------------------
@@ -278,139 +451,148 @@ buildStudioGUI = {
 	};
 
 	radarView.mouseUpAction    = { radarDragIdx = nil };
-	radarView.mouseWheelAction = wheelZoomAction;
+	radarView.mouseWheelAction = radarWheelZoomAction;
 
-	// DJ Deck Tempo-Style Vertical Optical Zoom Slider (Right Edge of Radar)
-	zoomView = UserView(radarRow)
-		.background_(hexCol.value("#0c1018"))
-		.fixedWidth_((54 * s).round.asInteger)
-		.toolTip_("Radar Optical Zoom (0.55x .. 1.82x)\n• Scroll Wheel anywhere on Radar (Shift+Wheel = Fine)\n• Drag Slider or Double-Click to Reset to 1.00x Detent");
+	// Factory for Independent Left (Vulkan Shader) & Right (Topological Radar) DJ Vertical Zoom Strips
+	makeZoomStripView = { |titleStr, ledSide, tipStr, getNormFn, getZoomFn, setNormFn, wheelFn|
+		var uv = UserView(radarRow)
+			.background_(hexCol.value("#0c1018"))
+			.fixedWidth_((54 * s).round.asInteger)
+			.toolTip_(tipStr);
+		var stripDragging = false;
 
-	zoomView.drawFunc = { |uv|
-		var w       = uv.bounds.width, h = uv.bounds.height;
-		var cx      = w * 0.5;
-		var topPad  = 34.0 * s;
-		var botPad  = 32.0 * s;
-		var trackH  = (h - topPad - botPad).max(40.0 * s);
-		var zeroY   = topPad + (trackH * 0.5);
-		var norm    = (~ergoState[\radarZoomNorm] ? 0.5).clip(0.0, 1.0);
-		var zVal    = (~ergoState[\radarUserZoom] ? 1.0).clip(0.54, 1.85);
-		var yPos    = topPad + ((1.0 - norm) * trackH);
-		var atZero  = (norm - 0.5).abs < 0.008;
-		var barCol  = if(norm >= 0.5) { "#2dd4bf" } { "#38bdf8" };
-		var capW    = 32.0 * s, capH = 11.0 * s;
+		uv.drawFunc = { |view|
+			var w      = view.bounds.width, h = view.bounds.height;
+			var cx     = w * 0.5;
+			var topPad = 34.0 * s;
+			var botPad = 32.0 * s;
+			var trackH = (h - topPad - botPad).max(40.0 * s);
+			var zeroY  = topPad + (trackH * 0.5);
+			var norm   = (getNormFn.value ? 0.5).clip(0.0, 1.0);
+			var zVal   = (getZoomFn.value ? 1.0).clip(0.54, 1.85);
+			var yPos   = topPad + ((1.0 - norm) * trackH);
+			var atZero = (norm - 0.5).abs < 0.008;
+			var barCol = if(norm >= 0.5) { "#2dd4bf" } { "#38bdf8" };
+			var capW   = 32.0 * s, capH = 11.5 * s;
+			var seamX  = if(ledSide == \left) { w - 0.5 } { 0.5 };
+			var ledX   = if(ledSide == \left) { 7.1 * s } { w - (11.5 * s) };
 
-		// Left border hairline & recessed deck plate
-		Pen.strokeColor = hexCol.value("#1e293b", 0.95);
-		Pen.width = 1.0;
-		Pen.moveTo(Point(0.5, 0)); Pen.lineTo(Point(0.5, h));
-		Pen.stroke;
-
-		Pen.fillColor = hexCol.value("#101521");
-		Pen.addRoundedRect(Rect(5 * s, 5 * s, w - (10 * s), h - (10 * s)), 5 * s, 5 * s);
-		Pen.fill;
-		Pen.strokeColor = hexCol.value("#1e293b", 0.85);
-		Pen.width = 1.0 * s;
-		Pen.addRoundedRect(Rect(5 * s, 5 * s, w - (10 * s), h - (10 * s)), 5 * s, 5 * s);
-		Pen.stroke;
-
-		// Header & +/- Polarity Marks
-		Pen.stringCenteredIn("ZOOM", Rect(0, 7 * s, w, 13 * s), fontMonoXs, hexCol.value("#5eead4"));
-		Pen.stringCenteredIn("+",    Rect(0, 19 * s, w, 12 * s), fontMonoXs, hexCol.value("#64748b"));
-		Pen.stringCenteredIn("-",    Rect(0, topPad + trackH + (2 * s), w, 12 * s), fontMonoXs, hexCol.value("#64748b"));
-
-		// 11 Precision DJ Pitch-Scale Graduation Ticks + Center-Detent Lock LED
-		11.do { |k|
-			var ty      = topPad + ((k / 10.0) * trackH);
-			var isZero  = (k == 5);
-			var isEnd   = (k == 0) or: { k == 10 };
-			var tickIn  = 7.0 * s;
-			var tickOut = if(isZero) { 18.5 * s } { if(isEnd) { 14.5 * s } { 11.5 * s } };
-
-			Pen.strokeColor = if(isZero) {
-				hexCol.value("#5eead4", 0.90);
-			} {
-				if(isEnd) { hexCol.value("#94a3b8", 0.65) } { hexCol.value("#334155", 0.85) };
-			};
-			Pen.width = (if(isZero) { 1.6 } { 1.0 }) * s;
-			Pen.moveTo(Point(cx - tickOut, ty)); Pen.lineTo(Point(cx - tickIn, ty));
-			Pen.moveTo(Point(cx + tickIn,  ty)); Pen.lineTo(Point(cx + tickOut, ty));
+			Pen.strokeColor = hexCol.value("#1e293b", 0.95);
+			Pen.width = 1.0;
+			Pen.moveTo(Point(seamX, 0)); Pen.lineTo(Point(seamX, h));
 			Pen.stroke;
-		};
 
-		// Center Detent Zero-Lock Micro-LED (lights emerald when locked at 1.00x)
-		Pen.fillColor = if(atZero) { hexCol.value("#34d399", 0.98) } { hexCol.value("#1e293b", 0.85) };
-		Pen.addOval(Rect(w - (11.5 * s), zeroY - (2.2 * s), 4.4 * s, 4.4 * s));
-		Pen.fill;
-
-		// Central Recessed Fader Slot
-		Pen.fillColor = hexCol.value("#05070c");
-		Pen.addRoundedRect(Rect(cx - (4 * s), topPad - (2 * s), 8 * s, trackH + (4 * s)), 2.5 * s, 2.5 * s);
-		Pen.fill;
-		Pen.strokeColor = hexCol.value("#1e293b", 0.90);
-		Pen.width = 1.0 * s;
-		Pen.addRoundedRect(Rect(cx - (4 * s), topPad - (2 * s), 8 * s, trackH + (4 * s)), 2.5 * s, 2.5 * s);
-		Pen.stroke;
-
-		// Detent-Anchored Luminous Fill Bar
-		if(atZero.not) {
-			var fTop = yPos.min(zeroY);
-			var fH   = (yPos - zeroY).abs.max(2.0 * s);
-			Pen.fillColor = hexCol.value(barCol, 0.85);
-			Pen.addRoundedRect(Rect(cx - (2.5 * s), fTop, 5 * s, fH), 1.5 * s, 1.5 * s);
+			Pen.fillColor = hexCol.value("#101521");
+			Pen.addRoundedRect(Rect(5 * s, 5 * s, w - (10 * s), h - (10 * s)), 5 * s, 5 * s);
 			Pen.fill;
+			Pen.strokeColor = hexCol.value("#1e293b", 0.85);
+			Pen.width = 1.0 * s;
+			Pen.addRoundedRect(Rect(5 * s, 5 * s, w - (10 * s), h - (10 * s)), 5 * s, 5 * s);
+			Pen.stroke;
+
+			Pen.stringCenteredIn(titleStr, Rect(0, 7 * s, w, 13 * s), fontMonoXs, hexCol.value("#5eead4"));
+			Pen.stringCenteredIn("+",      Rect(0, 19 * s, w, 12 * s), fontMonoXs, hexCol.value("#64748b"));
+			Pen.stringCenteredIn("-",      Rect(0, topPad + trackH + (2 * s), w, 12 * s), fontMonoXs, hexCol.value("#64748b"));
+
+			11.do { |k|
+				var ty      = topPad + ((k / 10.0) * trackH);
+				var isZero  = (k == 5);
+				var isEnd   = (k == 0) or: { k == 10 };
+				var tickIn  = 7.0 * s;
+				var tickOut = if(isZero) { 18.5 * s } { if(isEnd) { 14.5 * s } { 11.5 * s } };
+
+				Pen.strokeColor = if(isZero) {
+					hexCol.value("#5eead4", 0.90);
+				} {
+					if(isEnd) { hexCol.value("#94a3b8", 0.65) } { hexCol.value("#334155", 0.85) };
+				};
+				Pen.width = (if(isZero) { 1.6 } { 1.0 }) * s;
+				Pen.moveTo(Point(cx - tickOut, ty)); Pen.lineTo(Point(cx - tickIn, ty));
+				Pen.moveTo(Point(cx + tickIn,  ty)); Pen.lineTo(Point(cx + tickOut, ty));
+				Pen.stroke;
+			};
+
+			// Mirror-Symmetric Center-Detent Zero-Lock Micro-LED (lights emerald when locked at 1.00x)
+			Pen.fillColor = if(atZero) { hexCol.value("#34d399", 0.98) } { hexCol.value("#1e293b", 0.85) };
+			Pen.addOval(Rect(ledX, zeroY - (2.2 * s), 4.4 * s, 4.4 * s));
+			Pen.fill;
+
+			// Central Recessed Fader Slot
+			Pen.fillColor = hexCol.value("#05070c");
+			Pen.addRoundedRect(Rect(cx - (4 * s), topPad - (2 * s), 8 * s, trackH + (4 * s)), 2.5 * s, 2.5 * s);
+			Pen.fill;
+			Pen.strokeColor = hexCol.value("#1e293b", 0.90);
+			Pen.width = 1.0 * s;
+			Pen.addRoundedRect(Rect(cx - (4 * s), topPad - (2 * s), 8 * s, trackH + (4 * s)), 2.5 * s, 2.5 * s);
+			Pen.stroke;
+
+			if(atZero.not) {
+				var fTop = yPos.min(zeroY);
+				var fH   = (yPos - zeroY).abs.max(2.0 * s);
+				Pen.fillColor = hexCol.value(barCol, 0.86);
+				Pen.addRoundedRect(Rect(cx - (2.5 * s), fTop, 5 * s, fH), 1.5 * s, 1.5 * s);
+				Pen.fill;
+			};
+
+			drawDjFaderCap.value(cx, yPos, capW, capH, "#5eead4", atZero, 1.0);
+
+			Pen.stringCenteredIn(
+				fmtZoom.value(zVal),
+				Rect(2 * s, h - (20 * s), w - (4 * s), 14 * s),
+				fontMonoXs,
+				if(atZero) { hexCol.value("#5eead4") } { hexCol.value("#fde047") }
+			);
 		};
 
-		// Brushed DJ Pitch Fader Cap + White Center Sighting Hairline
-		Pen.fillColor = hexCol.value("#1e293b");
-		Pen.addRoundedRect(Rect(cx - (capW * 0.5), yPos - (capH * 0.5), capW, capH), 2.5 * s, 2.5 * s);
-		Pen.fill;
-		Pen.strokeColor = if(atZero) { hexCol.value("#5eead4", 0.95) } { hexCol.value("#94a3b8", 0.90) };
-		Pen.width = 1.2 * s;
-		Pen.addRoundedRect(Rect(cx - (capW * 0.5), yPos - (capH * 0.5), capW, capH), 2.5 * s, 2.5 * s);
-		Pen.stroke;
-
-		Pen.strokeColor = hexCol.value("#f8fafc");
-		Pen.width = 1.6 * s;
-		Pen.moveTo(Point(cx - (capW * 0.38), yPos));
-		Pen.lineTo(Point(cx + (capW * 0.38), yPos));
-		Pen.stroke;
-
-		// Live Magnification Readout
-		Pen.stringCenteredIn(
-			fmtZoom.value(zVal),
-			Rect(2 * s, h - (20 * s), w - (4 * s), 14 * s),
-			fontMonoXs,
-			if(atZero) { hexCol.value("#5eead4") } { hexCol.value("#fde047") }
-		);
-	};
-
-	zoomView.mouseDownAction = { |uv, x, y, mod, buttNum, clickCount|
-		if(clickCount >= 2) {
-			zoomDragging = false;
-			setRadarZoomNorm.value(0.5, false);
-		} {
-			var topPad = 34.0 * s, trackH = (uv.bounds.height - (66.0 * s)).max(40.0 * s);
-			var norm   = 1.0 - ((y - topPad) / trackH);
-			zoomDragging = true;
-			setRadarZoomNorm.value(norm, (mod.notNil and: { mod.isShift }).not);
+		uv.mouseDownAction = { |view, x, y, mod, buttNum, clickCount|
+			if(clickCount >= 2) {
+				stripDragging = false;
+				setNormFn.value(0.5, false);
+			} {
+				var topPad = 34.0 * s, trackH = (view.bounds.height - (66.0 * s)).max(40.0 * s);
+				var norm   = 1.0 - ((y - topPad) / trackH);
+				stripDragging = true;
+				setNormFn.value(norm, (mod.notNil and: { mod.isShift }).not);
+			};
 		};
-	};
 
-	zoomView.mouseMoveAction = { |uv, x, y, mod|
-		if(zoomDragging) {
-			var topPad = 34.0 * s, trackH = (uv.bounds.height - (66.0 * s)).max(40.0 * s);
-			var norm   = 1.0 - ((y - topPad) / trackH);
-			setRadarZoomNorm.value(norm, (mod.notNil and: { mod.isShift }).not);
+		uv.mouseMoveAction = { |view, x, y, mod|
+			if(stripDragging) {
+				var topPad = 34.0 * s, trackH = (view.bounds.height - (66.0 * s)).max(40.0 * s);
+				var norm   = 1.0 - ((y - topPad) / trackH);
+				setNormFn.value(norm, (mod.notNil and: { mod.isShift }).not);
+			};
 		};
+
+		uv.mouseUpAction    = { stripDragging = false };
+		uv.mouseWheelAction = wheelFn;
+		uv;
 	};
 
-	zoomView.mouseUpAction    = { zoomDragging = false };
-	zoomView.mouseWheelAction = wheelZoomAction;
+	gpuZoomView = makeZoomStripView.value(
+		"VK ZM",
+		\left,
+		"Vulkan Shader Optical Zoom (0.55x .. 1.82x)\n• Scroll Wheel Over Left Fader (Shift+Wheel = Fine)\n• Drag Slider or Double-Click to Reset to 1.00x Detent",
+		{ if(~ergoState.notNil) { ~ergoState[\gpuZoomNorm] ? 0.5 } { 0.5 } },
+		{ if(~ergoState.notNil) { ~ergoState[\gpuUserZoom] ? 1.0 } { 1.0 } },
+		setGpuZoomNorm,
+		gpuWheelZoomAction
+	);
+
+	radarZoomView = makeZoomStripView.value(
+		"RDR ZM",
+		\right,
+		"Topological Radar Optical Zoom (0.55x .. 1.82x)\n• Scroll Wheel Over Radar or Right Fader (Shift+Wheel = Fine)\n• Drag Slider or Double-Click to Reset to 1.00x Detent",
+		{ if(~ergoState.notNil) { ~ergoState[\radarZoomNorm] ? 0.5 } { 0.5 } },
+		{ if(~ergoState.notNil) { ~ergoState[\radarUserZoom] ? 1.0 } { 1.0 } },
+		setRadarZoomNorm,
+		radarWheelZoomAction
+	);
 
 	radarRow.layout = HLayout(
+		gpuZoomView,
 		[radarView, stretch: 1],
-		zoomView
+		radarZoomView
 	).margins_(0).spacing_(0);
 
 	// ---------------------------------------------------------------------
@@ -643,13 +825,14 @@ buildStudioGUI = {
 	).margins_([(6 * s).round, (5 * s).round, (6 * s).round, (5 * s).round]).spacing_((5 * s).round);
 
 	// ---------------------------------------------------------------------
-	// 6. VARIABLE-N 16-CHANNEL VECTOR STUDIO FADER DECK
+	// 6. VARIABLE-N 16-CHANNEL CONTOURED DJ VECTOR STUDIO FADER DECK
 	// ---------------------------------------------------------------------
 	faderView = UserView(win).background_(hexCol.value("#0e121a")).fixedHeight_((144 * s).round.asInteger);
 	faderView.drawFunc = { |uv|
 		var w      = uv.bounds.width, h = uv.bounds.height;
 		var colW   = w / 16.0;
-		var topPad = 24.0 * s, trackH = h - (56.0 * s);
+		var topPad = 24.0 * s, trackH = (h - (56.0 * s)).max(40.0 * s);
+		var zeroY  = topPad + (0.5 * trackH);
 		var nodes  = ~ergoLattice.nodes;
 		var nNodes = nodes.size;
 
@@ -667,13 +850,17 @@ buildStudioGUI = {
 				{ sp.key == \focusSelect }        { (~ergoLattice.focusNode ? 0).clip(0, (nNodes - 1).max(0)).asFloat }
 				{ true }                          { ~ergoState[sp.key] ? sp.def };
 			var denom      = (sp.hi - sp.lo).max(0.0001);
-			var norm       = ((val - sp.lo) / denom).clip(0.0, 1.0);
+			var norm       = if(isActive) { ((val - sp.lo) / denom).clip(0.0, 1.0) } { 0.0 };
 			var yPos       = topPad + ((1.0 - norm) * trackH);
 			var isFocus    = isActive and: {
 				((isSpinSlot) and: { ni == ~ergoLattice.focusNode }) or: { sp.key == \focusSelect }
 			};
-			var alphaMul   = if(isActive) { 1.0 } { 0.30 };
+			var alphaMul   = if(isActive) { 1.0 } { 0.32 };
 			var barCol     = if(isSpinSlot and: { isActive } and: { nodes[ni].chi < 0 }) { "#fb923c" } { sp.col };
+			var atBipZero  = sp.bipolar and: { isActive } and: { (norm - 0.5).abs < 0.012 };
+			var capW       = (cw * 0.52).clip(26.0 * s, 34.0 * s);
+			var capH       = 10.4 * s;
+			var maxTickOut = (16.5 * s).min((cw * 0.5) - (5.0 * s));
 			var valStr     = case
 				{ isActive.not }           { "OFF" }
 				{ sp.key == \coupling }    { "c=" ++ val.round(0.01) }
@@ -681,38 +868,88 @@ buildStudioGUI = {
 				{ sp.key == \focusSelect } { "N" ++ (val.round.asInteger + 1) ++ "/" ++ nNodes }
 				{ true }                   { (val * 100).round.asInteger.asString ++ "%" };
 
-			Pen.fillColor = hexCol.value("#121620", alphaMul);
+			// Card chassis & subtle top focus halo
+			Pen.fillColor = hexCol.value("#101521", alphaMul);
 			Pen.addRoundedRect(Rect(x0, 3 * s, cw, h - (6 * s)), 5 * s, 5 * s);
 			Pen.fill;
 
-			Pen.strokeColor = if(isFocus) { hexCol.value(barCol, 0.95) } { hexCol.value("#1e293b", alphaMul) };
-			Pen.width = (if(isFocus) { 2.0 } { 1.0 }) * s;
-			Pen.addRoundedRect(Rect(x0, 3 * s, cw, h - (6 * s)), 5 * s, 5 * s);
-			Pen.stroke;
-
-			Pen.stringCenteredIn(sp.title, Rect(x0, 5 * s, cw, 16 * s), fontMonoSm, hexCol.value("#e2e8f0", alphaMul));
-
-			Pen.fillColor = hexCol.value("#07090d", alphaMul);
-			Pen.addRoundedRect(Rect(cxF - (7 * s), topPad, 14 * s, trackH), 3 * s, 3 * s);
-			Pen.fill;
-
-			if(isActive) {
-				Pen.fillColor = hexCol.value(barCol, 0.85);
-				if(sp.bipolar) {
-					var zeroY = topPad + (0.5 * trackH);
-					var fTop  = yPos.min(zeroY);
-					var fH    = (yPos - zeroY).abs.max(2.0 * s);
-					Pen.addRoundedRect(Rect(cxF - (5 * s), fTop, 10 * s, fH), 2 * s, 2 * s);
-				} {
-					var fH = ((topPad + trackH) - yPos).max(2.0 * s);
-					Pen.addRoundedRect(Rect(cxF - (5 * s), yPos, 10 * s, fH), 2 * s, 2 * s);
-				};
+			if(isFocus) {
+				Pen.fillColor = hexCol.value(barCol, 0.13);
+				Pen.addRoundedRect(Rect(x0 + (1 * s), 4 * s, cw - (2 * s), 20 * s), 4 * s, 4 * s);
 				Pen.fill;
 			};
 
-			Pen.fillColor = hexCol.value("#f1f5f9", alphaMul);
-			Pen.addRoundedRect(Rect(cxF - (13 * s), yPos - (4 * s), 26 * s, 8 * s), 2 * s, 2 * s);
+			Pen.strokeColor = if(isFocus) { hexCol.value(barCol, 0.94) } { hexCol.value("#1e293b", alphaMul) };
+			Pen.width = (if(isFocus) { 1.9 } { 1.0 }) * s;
+			Pen.addRoundedRect(Rect(x0, 3 * s, cw, h - (6 * s)), 5 * s, 5 * s);
+			Pen.stroke;
+
+			Pen.stringCenteredIn(
+				sp.title,
+				Rect(x0, 5 * s, cw, 16 * s),
+				fontMonoSm,
+				hexCol.value(if(isFocus) { "#f8fafc" } { "#e2e8f0" }, alphaMul)
+			);
+
+			// Flanking Calibrated DJ Scale Ruler Ticks (k = 0..8)
+			9.do { |k|
+				var ty      = topPad + ((k / 8.0) * trackH);
+				var isMid   = (k == 4);
+				var isEnd   = (k == 0) or: { k == 8 };
+				var tickIn  = 6.8 * s;
+				var tickOut = maxTickOut.min(if(isMid) { 15.5 * s } { if(isEnd) { 13.0 * s } { 10.2 * s } });
+				if(tickOut > tickIn) {
+					Pen.strokeColor = if(sp.bipolar and: { isMid }) {
+						hexCol.value(barCol, 0.85 * alphaMul);
+					} {
+						if(isMid or: { isEnd }) {
+							hexCol.value("#94a3b8", 0.56 * alphaMul);
+						} {
+							hexCol.value("#334155", 0.78 * alphaMul);
+						};
+					};
+					Pen.width = (if(sp.bipolar and: { isMid }) { 1.4 } { 1.0 }) * s;
+					Pen.moveTo(Point(cxF - tickOut, ty)); Pen.lineTo(Point(cxF - tickIn, ty));
+					Pen.moveTo(Point(cxF + tickIn,  ty)); Pen.lineTo(Point(cxF + tickOut, ty));
+					Pen.stroke;
+				};
+			};
+
+			// Bipolar Center-Detent Zero-Lock Micro-LED (e.g. TORSION = 0.0st)
+			if(sp.bipolar) {
+				Pen.fillColor = if(atBipZero) { hexCol.value(barCol, 0.98) } { hexCol.value("#1e293b", 0.85) };
+				Pen.addOval(Rect((x0 + cw) - (9.2 * s), zeroY - (2.0 * s), 4.0 * s, 4.0 * s));
+				Pen.fill;
+			};
+
+			// Central Recessed Fader Slot
+			Pen.fillColor = hexCol.value("#05070c", alphaMul);
+			Pen.addRoundedRect(Rect(cxF - (4.5 * s), topPad - (2.0 * s), 9.0 * s, trackH + (4.0 * s)), 2.5 * s, 2.5 * s);
 			Pen.fill;
+			Pen.strokeColor = hexCol.value("#1e293b", 0.92 * alphaMul);
+			Pen.width = 1.0 * s;
+			Pen.addRoundedRect(Rect(cxF - (4.5 * s), topPad - (2.0 * s), 9.0 * s, trackH + (4.0 * s)), 2.5 * s, 2.5 * s);
+			Pen.stroke;
+
+			// Luminous Channel Fill Bar
+			if(isActive) {
+				Pen.fillColor = hexCol.value(barCol, 0.87);
+				if(sp.bipolar) {
+					if(atBipZero.not) {
+						var fTop = yPos.min(zeroY);
+						var fH   = (yPos - zeroY).abs.max(2.0 * s);
+						Pen.addRoundedRect(Rect(cxF - (2.6 * s), fTop, 5.2 * s, fH), 1.5 * s, 1.5 * s);
+						Pen.fill;
+					};
+				} {
+					var fH = ((topPad + trackH) - yPos).max(2.0 * s);
+					Pen.addRoundedRect(Rect(cxF - (2.6 * s), yPos, 5.2 * s, fH), 1.5 * s, 1.5 * s);
+					Pen.fill;
+				};
+			};
+
+			// Contoured Brushed DJ Fader Cap + White Sighting Hairline
+			drawDjFaderCap.value(cxF, yPos, capW, capH, barCol, isFocus or: { atBipZero }, alphaMul);
 
 			Pen.stringCenteredIn(valStr, Rect(x0, h - (31 * s), cw, 15 * s), fontMonoSm, hexCol.value(barCol, alphaMul));
 			Pen.stringCenteredIn(sp.hw, Rect(x0, h - (16 * s), cw, 13 * s), fontMonoXs, hexCol.value("#64748b", alphaMul));
@@ -730,24 +967,32 @@ buildStudioGUI = {
 			if(clickCount >= 2) {
 				~ergoSetStudioParam.value(sp.key, sp.def);
 			} {
-				var topPad = 24.0 * s, trackH = uv.bounds.height - (56.0 * s);
+				var topPad = 24.0 * s, trackH = (uv.bounds.height - (56.0 * s)).max(40.0 * s);
 				var norm   = (1.0 - ((y - topPad) / trackH)).clip(0.0, 1.0);
+				var val    = sp.lo + (norm * (sp.hi - sp.lo));
+				if(sp.bipolar and: { (norm - 0.5).abs < 0.024 } and: { (mod.notNil and: { mod.isShift }).not }) {
+					val = sp.def;
+				};
 				activeFader = idx;
-				~ergoSetStudioParam.value(sp.key, sp.lo + (norm * (sp.hi - sp.lo)));
+				~ergoSetStudioParam.value(sp.key, val);
 			};
 		};
 	};
 
-	faderView.mouseMoveAction = { |uv, x, y|
+	faderView.mouseMoveAction = { |uv, x, y, mod|
 		if(activeFader.notNil) {
 			var sp         = ~ergoFaderSpecs[activeFader];
 			var nNodes     = ~ergoLattice.nodes.size;
 			var isSpinSlot = activeFader < 8;
 			var isActive   = if(isSpinSlot) { sp.nodeIdx.notNil and: { sp.nodeIdx < nNodes } } { true };
 			if(isActive) {
-				var topPad = 24.0 * s, trackH = uv.bounds.height - (56.0 * s);
+				var topPad = 24.0 * s, trackH = (uv.bounds.height - (56.0 * s)).max(40.0 * s);
 				var norm   = (1.0 - ((y - topPad) / trackH)).clip(0.0, 1.0);
-				~ergoSetStudioParam.value(sp.key, sp.lo + (norm * (sp.hi - sp.lo)));
+				var val    = sp.lo + (norm * (sp.hi - sp.lo));
+				if(sp.bipolar and: { (norm - 0.5).abs < 0.024 } and: { (mod.notNil and: { mod.isShift }).not }) {
+					val = sp.def;
+				};
+				~ergoSetStudioParam.value(sp.key, val);
 			};
 		};
 	};
@@ -761,13 +1006,14 @@ buildStudioGUI = {
 		var isSpinSlot = idx < 8;
 		var isActive   = if(isSpinSlot) { sp.nodeIdx.notNil and: { sp.nodeIdx < nNodes } } { true };
 		var dir        = if(yDelta > 0) { 1 } { -1 };
+		var step       = if(mod.notNil and: { mod.isShift }) { 0.008 } { 0.025 };
 
 		if(isActive) {
 			if(sp.stepped) {
 				~ergoSetFocusNode.value(~ergoLattice.focusNode + dir);
 			} {
 				var cur = if(isSpinSlot) { ~ergoLattice.nodes[sp.nodeIdx].spinTarget } { ~ergoState[sp.key] ? sp.def };
-				~ergoSetStudioParam.value(sp.key, cur + (dir * (sp.hi - sp.lo) * 0.025));
+				~ergoSetStudioParam.value(sp.key, cur + (dir * (sp.hi - sp.lo) * step));
 			};
 		};
 	};
@@ -866,6 +1112,18 @@ buildStudioGUI = {
 	~ergoSyncVulkanBtn = {
 		if(btnVk.notNil and: { win.notNil } and: { win.isClosed.not }) {
 			btnVk.value = if(~ergoScinServer.notNil) { 0 } { 1 };
+		};
+	};
+	~ergoSyncShadeGUI = {
+		if(shadeView.notNil and: { win.notNil } and: { win.isClosed.not }) {
+			shadeView.refresh;
+		};
+	};
+	~ergoSyncZoomGUI = {
+		if(win.notNil and: { win.isClosed.not }) {
+			if(gpuZoomView.notNil)   { gpuZoomView.refresh };
+			if(radarZoomView.notNil) { radarZoomView.refresh };
+			if(radarView.notNil)     { radarView.refresh };
 		};
 	};
 
