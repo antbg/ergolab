@@ -733,16 +733,16 @@
       { key: 'accretion',   title: 'INFLOW',    hw: 'TEMPO 1',    col: '#4ade80', lo: 0.10, hi: 1.20, def: 0.54, fmt: v => Math.round(v * 100) + '%' },
       { key: 'coupling',    title: 'STIFFNESS', hw: 'CFX1',       col: '#22d3ee', lo: 0.08, hi: 1.00, def: 0.56, fmt: v => 'c=' + v.toFixed(2) },
       { key: 'torsion',     title: 'TORSION',   hw: 'R-JOG/CFX2', col: '#fb923c', lo: -1.0, hi: 1.00, def: 0.00, bipolar: true, fmt: v => (v >= 0 ? '+' : '') + (v * 12).toFixed(1) + 'st' },
-      { key: 'upperGain',   title: 'UPPER REG', hw: 'CH1 FDR',    col: '#34d399', lo: 0.00, hi: 1.30, def: 0.88, fmt: v => Math.round(v * 100) + '%' },
-      { key: 'lowerGain',   title: 'LOWER REG', hw: 'CH2 FDR',    col: '#10b981', lo: 0.00, hi: 1.30, def: 0.94, fmt: v => Math.round(v * 100) + '%' },
-      { key: 'solitonGain', title: 'SOLITON',   hw: 'TEMPO 2',    col: '#38bdf8', lo: 0.00, hi: 1.25, def: 0.52, fmt: v => Math.round(v * 100) + '%' },
+      { key: 'upperGain',   title: 'UPPER REG', hw: 'CH1 FDR',    col: '#34d399', lo: 0.00, hi: 1.00, def: 0.68, fmt: v => Math.round(v * 100) + '%' },
+      { key: 'lowerGain',   title: 'LOWER REG', hw: 'CH2 FDR',    col: '#10b981', lo: 0.00, hi: 1.00, def: 0.70, fmt: v => Math.round(v * 100) + '%' },
+      { key: 'solitonGain', title: 'SOLITON',   hw: 'TEMPO 2',    col: '#38bdf8', lo: 0.00, hi: 1.00, def: 0.48, fmt: v => Math.round(v * 100) + '%' },
       { key: 'cavernGain',  title: 'CAVERN',    hw: 'XFADER',     col: '#c084fc', lo: 0.00, hi: 1.00, def: 0.34, fmt: v => Math.round(v * 100) + '%' },
       { key: 'focusSelect', title: 'FOCUS',     hw: 'BROWSE',     col: '#2dd4bf', lo: 0.00, hi: 7.00, def: 0.00, stepped: true, fmt: (v, n) => 'N' + (Math.round(v) + 1) + '/' + n }
     ];
 
     const state = {
       fundMidi: 28, accretion: 0.54, coupling: 0.56, torsion: 0.00,
-      upperGain: 0.88, lowerGain: 0.94, solitonGain: 0.52, cavernGain: 0.34, focusSelect: 0,
+      upperGain: 0.68, lowerGain: 0.70, solitonGain: 0.48, cavernGain: 0.34, focusSelect: 0,
       activeRegime: 0, activeTopology: 0, radarIsoMix: 0.0, radarZoomScale: 1.0,
       shaderHue: 0.0,
       gpuZoomNorm: 0.5, gpuUserZoom: 1.0,
@@ -1290,7 +1290,7 @@
             modGlow: 0.0, modGlowTgt: 0.0,
             harmRatio: 1.4983,
             fmTilt: 1.0, pinkTilt: 1.0, subBlend: 0.0, chestBlend: 0.0,
-            formGain: 1.45, rowGain: 0.56, upSend: 0.0, loSend: 1.0,
+            formGain: 1.34, rowGain: 0.16, upSend: 0.0, loSend: 1.0,
             modPhase: (i * 0.61) % 6.283185, modPrev: 0.0,
             carPhaseL: (i * 0.43) % 6.283185, carPhaseR: (i * 0.43 + 0.2) % 6.283185,
             subCarPhaseL: (i * 0.215) % 6.283185, subCarPhaseR: (i * 0.215 + 0.1) % 6.283185,
@@ -1344,14 +1344,14 @@
           // K-Weighted Lookahead Bus Levelers & Isolated Transient Ceilings (01_ergo_AudioDSP.scd match)
           this.loBusHpfL = this.makeBiquad(); this.loBusHpfR = this.makeBiquad();
           this.loScHpfL  = this.makeBiquad(); this.loScHpfR  = this.makeBiquad();
-          this.upComp    = this.makeCompander(0.012, 0.52, 0.46, 0.016, 0.24, 1.22);
-          this.upLim     = this.makeTrueLimiter(0.76, 0.018);
-          this.loComp    = this.makeCompander(0.014, 0.52, 0.44, 0.018, 0.28, 1.42);
-          this.loLim     = this.makeTrueLimiter(0.82, 0.022);
-          this.soComp    = this.makeCompander(0.010, 0.40, 0.30, 0.014, 0.18, 1.00);
-          this.soLim     = this.makeTrueLimiter(0.48, 0.008);
-          this.seComp    = this.makeCompander(0.010, 0.40, 0.30, 0.014, 0.18, 1.00);
-          this.seLim     = this.makeTrueLimiter(0.44, 0.008);
+          this.upComp    = this.makeCompander(0.012, 0.42, 0.50, 0.016, 0.24, 1.00);
+          this.upLim     = this.makeTrueLimiter(0.72, 0.018);
+          this.loComp    = this.makeCompander(0.014, 0.45, 0.48, 0.018, 0.28, 1.00);
+          this.loLim     = this.makeTrueLimiter(0.76, 0.022);
+          this.soComp    = this.makeCompander(0.010, 0.36, 0.34, 0.014, 0.18, 1.00);
+          this.soLim     = this.makeTrueLimiter(0.52, 0.008);
+          this.seComp    = this.makeCompander(0.010, 0.36, 0.34, 0.014, 0.18, 1.00);
+          this.seLim     = this.makeTrueLimiter(0.48, 0.008);
 
           // Spatial Diffusion & Passive Hadamard 2x2 Cavern FDN Buffers
           this.lowerSendHpf145L = this.makeBiquad();
@@ -1388,13 +1388,13 @@
           this.cavTankLpfL = this.makeBiquad(); this.cavTankLpfR = this.makeBiquad();
           this.cavDcL = { x1: 0, y1: 0 }; this.cavDcR = { x1: 0, y1: 0 };
 
-          // Cone-safe 28Hz+34Hz Subsonic Filter, K-Weighted Lookahead Glue, -1.1 dBTP Brickwall Limiter
+          // Cone-safe 28Hz+34Hz Subsonic Filter, High-Headroom K-Weighted Safety Glue, -1.4 dBTP Protection Limiter
           this.mastHpf28L = this.makeBiquad(); this.mastHpf28R = this.makeBiquad();
           this.mastHpf34L = this.makeBiquad(); this.mastHpf34R = this.makeBiquad();
           this.mastDcL    = { x1: 0, y1: 0 };  this.mastDcR    = { x1: 0, y1: 0 };
           this.mixScHpfL  = this.makeBiquad(); this.mixScHpfR  = this.makeBiquad();
-          this.mastComp   = this.makeCompander(0.016, 0.68, 0.38, 0.018, 0.26, 1.06);
-          this.mastLim    = this.makeTrueLimiter(0.88, 0.022);
+          this.mastComp   = this.makeCompander(0.016, 0.55, 0.42, 0.018, 0.26, 1.00);
+          this.mastLim    = this.makeTrueLimiter(0.85, 0.022);
 
           this.rmsSubLpf = this.makeBiquad();
           this.rmsMidRes = this.makeResonz();
@@ -1744,7 +1744,7 @@
                 sl.harmRatio = sl.spin >= 0 ? 1.4983 : 1.4142;
                 sl.upSend = Math.sqrt(Math.max(0.0, 1.0 - rowF));
                 sl.loSend = Math.sqrt(Math.max(0.0, rowF));
-                sl.rowGain = 0.35 + 0.21 * rowF;
+                sl.rowGain = 0.115 + 0.045 * rowF;
                 this.tuneSlotBand(sl, rowF);
               }
             }
@@ -1902,14 +1902,14 @@
                 const fmTilt     = Math.pow(180.0 / Math.max(180.0, f0), 0.56);
                 const pinkTilt   = Math.pow(220.0 / Math.max(220.0, f0), 0.38);
                 const subBlend   = Math.max(0.0, Math.min(0.62, (f0 - 220.0) / 340.0));
-                const chestBlend = Math.max(0.0, Math.min(0.76, (235.0 - f0) / 160.0)) * (0.22 + 0.78 * rS);
+                const chestBlend = Math.max(0.0, Math.min(0.65, (235.0 - f0) / 160.0)) * (0.22 + 0.78 * rS);
                 const fgUp       = 1.05 * Math.sqrt(fmTilt);
                 nd.fmTilt        = fmTilt;
                 nd.pinkTilt      = pinkTilt;
                 nd.subBlend      = subBlend;
                 nd.chestBlend    = chestBlend;
-                nd.formGain      = fgUp + (1.52 - fgUp) * rS;
-                nd.rowGain       = 0.35 + 0.21 * rS;
+                nd.formGain      = fgUp + (1.34 - fgUp) * rS;
+                nd.rowGain       = 0.115 + 0.045 * rS;
                 nd.upSend        = Math.sqrt(Math.max(0.0, 1.0 - rS));
                 nd.loSend        = Math.sqrt(Math.max(0.0, rS));
 
@@ -1971,10 +1971,10 @@
               this.stepResonz(this.subRes3, filtSubN) * 0.70
             ) * 1.25;
 
-            const rawSubL = (subSine + octE2 + twelB2 + b1L * 0.42 + subRes) * 0.80;
-            const rawSubR = (subSine + octE2 + twelB2 + b1R * 0.42 + subRes) * 0.80;
-            const subL = this.stepDC(this.subDcL, this.stepBiquad(this.subOutHpfL, this.stepBiquad(this.subOutLpfL, this.softSat(rawSubL, 0.70)))) * 0.82;
-            const subR = this.stepDC(this.subDcR, this.stepBiquad(this.subOutHpfR, this.stepBiquad(this.subOutLpfR, this.softSat(rawSubR, 0.70)))) * 0.82;
+            const rawSubL = (subSine + octE2 + twelB2 + b1L * 0.42 + subRes) * 0.65;
+            const rawSubR = (subSine + octE2 + twelB2 + b1R * 0.42 + subRes) * 0.65;
+            const subL = this.stepDC(this.subDcL, this.stepBiquad(this.subOutHpfL, this.stepBiquad(this.subOutLpfL, this.softSat(rawSubL, 0.72)))) * 0.22;
+            const subR = this.stepDC(this.subDcR, this.stepBiquad(this.subOutHpfR, this.stepBiquad(this.subOutLpfR, this.softSat(rawSubR, 0.72)))) * 0.22;
 
             let upperBusL = 0.0, upperBusR = 0.0;
             let lowerBusL = subL, lowerBusR = subR;
@@ -2116,7 +2116,7 @@
 
                 const xfade = Math.min(1.0, prog / 0.82);
                 const morph = (mA * (1.0 - xfade) + mB * xfade) * 1.32;
-                let sig = this.stepBiquad(v.outHpf1, this.stepBiquad(v.apLpf, this.softSat(morph, 0.72))) * 1.50 * env;
+                let sig = this.stepBiquad(v.outHpf1, this.stepBiquad(v.apLpf, this.softSat(morph, 0.72))) * 0.86 * env;
                 sig = this.stepDC(v.dc, sig) * v.level;
 
                 const pAng = ((v.panStart + (v.panEnd - v.panStart) * prog) + 1.0) * (Math.PI * 0.25);
@@ -2138,7 +2138,7 @@
                   this.stepResonz(v.sealRes[2], exc) * 1.60 +
                   this.stepResonz(v.sealRes[3], exc) * 1.10
                 ) * 1.24;
-                let sig = this.stepBiquad(v.apLpf, this.stepBiquad(v.outHpf1, this.softSat(modes, 0.68))) * 1.22 * env;
+                let sig = this.stepBiquad(v.apLpf, this.stepBiquad(v.outHpf1, this.softSat(modes, 0.68))) * 0.72 * env;
                 sig = this.stepDC(v.dc, sig) * v.level;
                 const pAng = (v.panStart + 1.0) * (Math.PI * 0.25);
                 sealBusL += sig * Math.cos(pAng); sealBusR += sig * Math.sin(pAng);
@@ -2180,8 +2180,8 @@
             const solChamSend = 0.36 - this.cavernGain * 0.06;
             const solCavSend  = 0.56 / (1.0 + this.cavernGain * 0.75);
 
-            const dryL = (upL + loL + soL * solDryScale + seL * 0.48) * 0.98;
-            const dryR = (upR + loR + soR * solDryScale + seR * 0.48) * 0.98;
+            const dryL = (upL + loL + soL * solDryScale + seL * 0.46) * 0.72;
+            const dryR = (upR + loR + soR * solDryScale + seR * 0.46) * 0.72;
 
             const lo145L = this.stepBiquad(this.lowerSendHpf145L, loL);
             const lo145R = this.stepBiquad(this.lowerSendHpf145R, loR);
@@ -2196,8 +2196,8 @@
               chL = this.stepAllpass(this.chamApL[k], chL);
               chR = this.stepAllpass(this.chamApR[k], chR);
             }
-            chL = this.stepBiquad(this.chamOutLpfL, chL) * 0.33;
-            chR = this.stepBiquad(this.chamOutLpfR, chR) * 0.33;
+            chL = this.stepBiquad(this.chamOutLpfL, chL) * 0.26;
+            chR = this.stepBiquad(this.chamOutLpfR, chR) * 0.26;
 
             let cvPreL = this.stepBiquad(this.cavInHpfL, this.stepBiquad(this.cavInLpfL, upL * 0.40 + lo175L * 0.30 + soL * solCavSend + seL * 0.65));
             let cvPreR = this.stepBiquad(this.cavInHpfR, this.stepBiquad(this.cavInLpfR, upR * 0.40 + lo175R * 0.30 + soR * solCavSend + seR * 0.65));
@@ -2235,12 +2235,12 @@
             this.fbL = Number.isFinite(wetL) ? wetL : 0.0;
             this.fbR = Number.isFinite(wetR) ? wetR : 0.0;
 
-            const cavOutGain = this.cavernGain * 1.38;
+            const cavOutGain = this.cavernGain * 1.08;
             const cavL = this.fbL * cavOutGain, cavR = this.fbR * cavOutGain;
 
-            // 6. Cone-Safe 34 Hz Subsonic Filter + High-Threshold K-Weighted Glue + -1.1 dBTP True-Lookahead Ceiling
-            const mixL = this.stepDC(this.mastDcL, this.stepBiquad(this.mastHpf34L, this.stepBiquad(this.mastHpf28L, (dryL + chL + cavL) * 1.26)));
-            const mixR = this.stepDC(this.mastDcR, this.stepBiquad(this.mastHpf34R, this.stepBiquad(this.mastHpf28R, (dryR + chR + cavR) * 1.26)));
+            // 6. Cone-Safe 34 Hz Subsonic Filter + High-Headroom K-Weighted Safety Glue + -1.4 dBTP Protection Ceiling
+            const mixL = this.stepDC(this.mastDcL, this.stepBiquad(this.mastHpf34L, this.stepBiquad(this.mastHpf28L, (dryL + chL + cavL) * 0.78)));
+            const mixR = this.stepDC(this.mastDcR, this.stepBiquad(this.mastHpf34R, this.stepBiquad(this.mastHpf28R, (dryR + chR + cavR) * 0.78)));
             const mixScL = this.stepBiquad(this.mixScHpfL, mixL);
             const mixScR = this.stepBiquad(this.mixScHpfR, mixR);
             const mixCtl = Math.max(Math.abs(mixScL), Math.abs(mixScR)) * 0.78 + Math.max(Math.abs(mixL), Math.abs(mixR)) * 0.28;
@@ -2256,10 +2256,10 @@
             outL[s] = Number.isFinite(mL) ? Math.max(-0.98, Math.min(0.98, mL)) : 0.0;
             outR[s] = Number.isFinite(mR) ? Math.max(-0.98, Math.min(0.98, mR)) : 0.0;
 
-            const mono   = (outL[s] + outR[s]) * 0.25;
+            const mono   = (outL[s] + outR[s]) * 0.85;
             const subAbs = Math.abs(this.stepBiquad(this.rmsSubLpf, mono));
             const midAbs = Math.abs(this.stepResonz(this.rmsMidRes, mono));
-            const cavAbs = (Math.abs(cavL) + Math.abs(cavR)) * 0.28;
+            const cavAbs = (Math.abs(cavL) + Math.abs(cavR)) * 0.82;
 
             this.subEnv += (subAbs - this.subEnv) * (subAbs > this.subEnv ? rmsAtt : rmsRel);
             this.midEnv += (midAbs - this.midEnv) * (midAbs > this.midEnv ? rmsAtt : rmsRel);
@@ -6420,11 +6420,11 @@ void main() {
         else if (chan === 6 && num === 23) setStudioParam('coupling', 0.08 + norm * 0.92);
         else if (chan === 1 && (num === 33 || num === 34)) setStudioParam('torsion', state.torsion + (val - 64) * 0.012);
         else if (chan === 6 && num === 24) setStudioParam('torsion', bi);
-        else if (chan === 0 && num === 19) setStudioParam('upperGain', norm * 1.30);
-        else if (chan === 1 && num === 19) setStudioParam('lowerGain', norm * 1.30);
+        else if (chan === 0 && num === 19) setStudioParam('upperGain', norm);
+        else if (chan === 1 && num === 19) setStudioParam('lowerGain', norm);
         else if (chan === 6 && num === 31) setStudioParam('cavernGain', norm);
         else if (chan === 0 && num === 0) setStudioParam('accretion', 0.10 + (1.0 - norm) * 1.10);
-        else if (chan === 1 && num === 0) setStudioParam('solitonGain', (1.0 - norm) * 1.25);
+        else if (chan === 1 && num === 0) setStudioParam('solitonGain', 1.0 - norm);
         else if (chan === 6 && (num === 64 || num === 100)) {
           browseAcc += (val < 64 ? val : val - 128);
           if (Math.abs(browseAcc) >= 1) {

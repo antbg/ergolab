@@ -295,11 +295,11 @@ bindHardwareMIDI = {
 			{ (chan == 6) and: { num == 23 } } { ~ergoSetStudioParam.value(\coupling, 0.08 + (norm * 0.92)) }
 			{ (chan == 1) and: { (num == 33) or: { num == 34 } } } { ~ergoSetStudioParam.value(\torsion, ~ergoState.torsion + ((val - 64) * 0.012)) }
 			{ (chan == 6) and: { num == 24 } } { ~ergoSetStudioParam.value(\torsion, bi) }
-			{ (chan == 0) and: { num == 19 } } { ~ergoSetStudioParam.value(\upperGain, norm * 1.30) }
-			{ (chan == 1) and: { num == 19 } } { ~ergoSetStudioParam.value(\lowerGain, norm * 1.30) }
+			{ (chan == 0) and: { num == 19 } } { ~ergoSetStudioParam.value(\upperGain, norm) }
+			{ (chan == 1) and: { num == 19 } } { ~ergoSetStudioParam.value(\lowerGain, norm) }
 			{ (chan == 6) and: { num == 31 } } { ~ergoSetStudioParam.value(\cavernGain, norm) }
 			{ (chan == 0) and: { num == 0 } }  { ~ergoSetStudioParam.value(\accretion, 0.10 + ((1.0 - norm) * 1.10)) }
-			{ (chan == 1) and: { num == 0 } }  { ~ergoSetStudioParam.value(\solitonGain, (1.0 - norm) * 1.25) }
+			{ (chan == 1) and: { num == 0 } }  { ~ergoSetStudioParam.value(\solitonGain, 1.0 - norm) }
 			{ (chan == 6) and: { (num == 64) or: { num == 100 } } } {
 				var delta = if(val < 64) { val } { val - 128 };
 				browseAcc = browseAcc + delta;

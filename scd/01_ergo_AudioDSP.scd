@@ -46,13 +46,13 @@ var bootAudioDSP = {
 			Resonz.ar(filtN, (fundE1 * 3.0).clip(85.0, 460.0), subRq) +
 			(Resonz.ar(filtN, (fundE1 * 4.0).clip(110.0, 520.0), subRq) * 0.70)
 		) * 1.25;
-		var rawL     = (subSin + octE2 + twelB2 + b1L + subRes) * 0.80;
-		var rawR     = (subSin + octE2 + twelB2 + b1R + subRes) * 0.80;
+		var rawL     = (subSin + octE2 + twelB2 + b1L + subRes) * 0.65;
+		var rawR     = (subSin + octE2 + twelB2 + b1R + subRes) * 0.65;
 		var sig      = [
-			rawL / (1.0 + (rawL * 0.70).squared).sqrt,
-			rawR / (1.0 + (rawR * 0.70).squared).sqrt
+			rawL / (1.0 + (rawL * 0.72).squared).sqrt,
+			rawR / (1.0 + (rawR * 0.72).squared).sqrt
 		];
-		sig = LeakDC.ar(HPF.ar(LPF.ar(sig, 250.0 + (ordS * 165.0) + (qEnv * 100.0)), 36.0)) * 0.82;
+		sig = LeakDC.ar(HPF.ar(LPF.ar(sig, 250.0 + (ordS * 165.0) + (qEnv * 100.0)), 36.0)) * 0.22;
 		Out.ar(outBus, sig);
 	}).add;
 
@@ -79,7 +79,7 @@ var bootAudioDSP = {
 		var fmTilt     = (180.0 / f0.max(180.0)).pow(0.56);
 		var pinkTilt   = (220.0 / f0.max(220.0)).pow(0.38);
 		var subBlend   = ((f0 - 220.0) / 340.0).clip(0.0, 0.62);
-		var chestBlend = ((235.0 - f0) / 160.0).clip(0.0, 0.76) * (0.22 + (0.78 * rowS));
+		var chestBlend = ((235.0 - f0) / 160.0).clip(0.0, 0.65) * (0.22 + (0.78 * rowS));
 
 		// Smooth rational FM index & feedback bounds prevent chaotic SinOscFB bursts at peak glow
 		var rawModIdx  = (0.28 + (enS * 1.30) + (glS * 0.78)) * (0.55 + (spinMag * 0.62)) * fmTilt;
@@ -113,7 +113,7 @@ var bootAudioDSP = {
 		var throatF    = thrUp + ((thrLo - thrUp) * rowS);
 		var throatRq   = 0.44 + ((0.35 - 0.44) * rowS);
 		var fgUp       = 1.05 * fmTilt.sqrt;
-		var formGain   = fgUp + ((1.52 - fgUp) * rowS);
+		var formGain   = fgUp + ((1.34 - fgUp) * rowS);
 		var formInL    = carL / (1.0 + (carL * 0.75).squared).sqrt;
 		var formInR    = carR / (1.0 + (carR * 0.75).squared).sqrt;
 		var formL      = Resonz.ar(formInL, throatF, throatRq) * formGain;
@@ -126,7 +126,7 @@ var bootAudioDSP = {
 		var hCut       = 120.0 + ((64.0 - 120.0) * rowS);
 		var lCutUp     = (1950.0 + (enS * 650.0)).clip(1800.0, 2650.0);
 		var lCut       = lCutUp + ((2350.0 - lCutUp) * rowS);
-		var rowGain    = 0.35 + (0.21 * rowS);
+		var rowGain    = 0.115 + (0.045 * rowS);
 		var voiceOut;
 
 		sigL = sigL / (1.0 + (sigL * 0.68).squared).sqrt;
@@ -174,7 +174,7 @@ var bootAudioDSP = {
 		var apCut    = (280.0 + (shape * (860.0 + (spin * 900.0)))).clip(220.0, 3200.0);
 		var softM    = morph / (1.0 + (morph * 0.72).squared).sqrt;
 		var sig      = LPF.ar(softM, apCut);
-		sig = HPF.ar(sig, 75.0) * 1.50 * env;
+		sig = HPF.ar(sig, 75.0) * 0.86 * env;
 		sig = DelayN.ar(LeakDC.ar(sig) * level, 0.014, microDly);
 		Out.ar(outBus, Pan2.ar(sig, panStart + ((panEnd - panStart) * prog)));
 	}).add;
@@ -206,14 +206,14 @@ var bootAudioDSP = {
 			(Resonz.ar(exc, (f0 * r4 * det).clip(75.0, 4600.0), rq) * 1.10)
 		) * 1.24;
 		var softM = modes / (1.0 + (modes * 0.68).squared).sqrt;
-		var sig   = LPF.ar(HPF.ar(softM, 95.0), lCut) * 1.22 * env;
+		var sig   = LPF.ar(HPF.ar(softM, 95.0), lCut) * 0.72 * env;
 		sig = DelayN.ar(LeakDC.ar(sig) * level, 0.012, microDly);
 		Out.ar(outBus, Pan2.ar(sig, pan.clip(-0.85, 0.85)));
 	}).add;
 
 	// 5. Master Spatial Conditioning, K-Weighted Lookahead Dynamics, Passive 2x2 FDN & True-Peak Limiter
 	SynthDef(\ergoSpatialCavern, { |outBus = 0, upperIn = 0, lowerIn = 0, solitonIn = 0, sealIn = 0,
-		upperGain = 0.88, lowerGain = 0.94, solitonGain = 0.52, cavernGain = 0.34, cryo = 0.0|
+		upperGain = 0.68, lowerGain = 0.70, solitonGain = 0.48, cavernGain = 0.34, cryo = 0.0|
 		var upG  = Lag.kr(upperGain, 0.06);
 		var loG  = Lag.kr(lowerGain, 0.06);
 		var soG  = Lag.kr(solitonGain, 0.06);
@@ -226,22 +226,22 @@ var bootAudioDSP = {
 		var upCtl  = upRaw[0].abs.max(upRaw[1].abs);
 		var loSc   = HPF.ar(loRaw, 125.0);
 		var loCtl  = (loSc[0].abs.max(loSc[1].abs) * 0.72) + (loRaw[0].abs.max(loRaw[1].abs) * 0.32);
-		var up     = Limiter.ar(Compander.ar(DelayN.ar(upRaw, 0.016, 0.012), upCtl, 0.52, 1.0, 0.46, 0.016, 0.24) * 1.22, 0.76, 0.018);
-		var lo     = Limiter.ar(Compander.ar(DelayN.ar(loRaw, 0.018, 0.014), loCtl, 0.52, 1.0, 0.44, 0.018, 0.28) * 1.42, 0.82, 0.022);
+		var up     = Limiter.ar(Compander.ar(DelayN.ar(upRaw, 0.016, 0.012), upCtl, 0.42, 1.0, 0.50, 0.016, 0.24), 0.72, 0.018);
+		var lo     = Limiter.ar(Compander.ar(DelayN.ar(loRaw, 0.018, 0.014), loCtl, 0.45, 1.0, 0.48, 0.018, 0.28), 0.76, 0.022);
 
 		// Lookahead transient cushion + dedicated pre-bed ceiling so multi-semaphore bursts NEVER slam master
 		var soRaw  = In.ar(solitonIn, 2) * soG;
 		var seRaw  = In.ar(sealIn, 2) * soG;
 		var trSum  = soRaw + seRaw;
 		var trCtl  = trSum[0].abs.max(trSum[1].abs);
-		var so     = Limiter.ar(Compander.ar(DelayN.ar(soRaw, 0.014, 0.010), trCtl, 0.40, 1.0, 0.30, 0.014, 0.18), 0.48, 0.008);
-		var se     = Limiter.ar(Compander.ar(DelayN.ar(seRaw, 0.014, 0.010), trCtl, 0.40, 1.0, 0.30, 0.014, 0.18), 0.44, 0.008);
+		var so     = Limiter.ar(Compander.ar(DelayN.ar(soRaw, 0.014, 0.010), trCtl, 0.36, 1.0, 0.34, 0.014, 0.18), 0.52, 0.008);
+		var se     = Limiter.ar(Compander.ar(DelayN.ar(seRaw, 0.014, 0.010), trCtl, 0.36, 1.0, 0.34, 0.014, 0.18), 0.48, 0.008);
 
 		var solDryScale = 0.50 - (cavG * 0.10);
 		var solChamSend = 0.36 - (cavG * 0.06);
 		var solCavSend  = 0.56 / (1.0 + (cavG * 0.75));
 
-		var dry   = (up + lo + (so * solDryScale) + (se * 0.48)) * 0.98;
+		var dry   = (up + lo + (so * solDryScale) + (se * 0.46)) * 0.72;
 		var lo145 = HPF.ar(lo, 145.0);
 		var lo175 = HPF.ar(lo, 175.0);
 		var ch    = DelayN.ar((up * 0.24) + (lo145 * 0.22) + (so * solChamSend) + (se * 0.36), 0.05, 0.019);
@@ -252,7 +252,7 @@ var bootAudioDSP = {
 		[[0.0137, 0.0149], [0.0211, 0.0227], [0.0293, 0.0311], [0.0379, 0.0401]].do { |pair|
 			ch = [AllpassC.ar(ch[0], 0.05, pair[0], 0.26), AllpassC.ar(ch[1], 0.05, pair[1], 0.26)];
 		};
-		ch = LPF.ar(ch, 2800.0) * 0.33;
+		ch = LPF.ar(ch, 2800.0) * 0.26;
 
 		tankIn = HPF.ar(LPF.ar((up * 0.40) + (lo175 * 0.30) + (so * solCavSend) + (se * 0.65), 4200.0), 125.0);
 		tankIn = DelayN.ar(tankIn, 0.09, 0.041);
@@ -274,23 +274,23 @@ var bootAudioDSP = {
 		wet  = wet / (1.0 + (wet * 0.55).squared).sqrt;
 		LocalOut.ar(wet);
 
-		cav = wet * (cavG * 1.38);
+		cav = wet * (cavG * 1.08);
 
-		// Cone-safe 34 Hz subsonic filter + high-threshold K-weighted lookahead glue + -1.1 dBTP ceiling + C1 Hermite soft-start
+		// Cone-safe 34 Hz subsonic filter + high-headroom K-weighted safety glue + -1.4 dBTP protection ceiling + C1 Hermite soft-start
 		bootLin  = Line.kr(0.0, 1.0, 0.18);
 		bootGain = (bootLin * bootLin) * (3.0 - (2.0 * bootLin));
-		mixBus = LeakDC.ar(HPF.ar(HPF.ar((dry + ch + cav) * 1.26, 28.0), 34.0));
+		mixBus = LeakDC.ar(HPF.ar(HPF.ar((dry + ch + cav) * 0.78, 28.0), 34.0));
 		mixSc  = HPF.ar(mixBus, 165.0);
 		mixCtl = (mixSc[0].abs.max(mixSc[1].abs) * 0.78) + (mixBus[0].abs.max(mixBus[1].abs) * 0.28);
-		glued  = Compander.ar(DelayN.ar(mixBus, 0.022, 0.016), mixCtl, 0.68, 1.0, 0.38, 0.018, 0.26) * 1.06;
-		mast   = Limiter.ar(glued, 0.88, 0.022) * bootGain;
+		glued  = Compander.ar(DelayN.ar(mixBus, 0.022, 0.016), mixCtl, 0.55, 1.0, 0.42, 0.018, 0.26);
+		mast   = Limiter.ar(glued, 0.85, 0.022) * bootGain;
 		Out.ar(outBus, mast);
 
 		// Keep HUD & Vulkan audio-reactive telemetry calibrated to nominal display range
-		mono   = (mast[0] + mast[1]) * 0.25;
+		mono   = (mast[0] + mast[1]) * 0.85;
 		subEnv = Amplitude.kr(LPF.ar(mono, 120.0), 0.015, 0.14);
 		midEnv = Amplitude.kr(Resonz.ar(mono, 900.0, 0.85), 0.015, 0.14);
-		cavEnv = Amplitude.kr((cav[0].abs + cav[1].abs) * 0.28, 0.015, 0.14);
+		cavEnv = Amplitude.kr((cav[0].abs + cav[1].abs) * 0.82, 0.015, 0.14);
 		SendReply.kr(Impulse.kr(20), '/ergoTelemetry', [subEnv, midEnv, cavEnv]);
 	}).add;
 
@@ -365,9 +365,9 @@ var bootAudioDSP = {
 			\lowerIn,     ~ergoBuses.lower,
 			\solitonIn,   ~ergoBuses.soliton,
 			\sealIn,      ~ergoBuses.seal,
-			\upperGain,   if(~ergoState.notNil) { ~ergoState.upperGain ? 0.88 } { 0.88 },
-			\lowerGain,   if(~ergoState.notNil) { ~ergoState.lowerGain ? 0.94 } { 0.94 },
-			\solitonGain, if(~ergoState.notNil) { ~ergoState.solitonGain ? 0.52 } { 0.52 },
+			\upperGain,   if(~ergoState.notNil) { ~ergoState.upperGain ? 0.68 } { 0.68 },
+			\lowerGain,   if(~ergoState.notNil) { ~ergoState.lowerGain ? 0.70 } { 0.70 },
+			\solitonGain, if(~ergoState.notNil) { ~ergoState.solitonGain ? 0.48 } { 0.48 },
 			\cavernGain,  if(~ergoState.notNil) { ~ergoState.cavernGain ? 0.34 } { 0.34 }
 		], ~ergoGroups.fx);
 		~ergoSynths[\sub] = Synth(\ergoSubFloor, [
